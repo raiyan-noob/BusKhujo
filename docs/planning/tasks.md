@@ -5,11 +5,38 @@
 **Roadmap Reference:** [roadmap.md](./roadmap.md) | **QA Reference:** [test-cases.md](../testing/test-cases.md)  
 **Rule:** Execute tasks strictly in dependency order; each task must pass its Testing Requirements before moving forward.
 
+## Progress Tracker
+- [x] `TASK-001` — Initialize Git Repository & Root Baseline *(Completed: commit `200c75a`)*
+- [ ] `TASK-002` — Scaffold `server/` Express ESM Core & Config
+- [ ] `TASK-003` — Implement MongoDB Client, Migration Runner & BD Seeders
+- [ ] `TASK-004` — Implement Bangladesh Domain & Security Utilities
+- [ ] `TASK-005` — Configure BetterAuth + RBAC Middlewares
+- [ ] `TASK-006` — Scaffold `web/` Next.js App, Proxy, Design System & EN/BN i18n
+- [ ] `TASK-007` — Build Frontend Auth Pages & Operator Application Flow
+- [ ] `TASK-008` — Backend Locations & Operator Onboarding/Approval APIs
+- [ ] `TASK-009` — Backend Operator Fleet, Layouts, Routes & Stops APIs
+- [ ] `TASK-010` — Backend Trip Scheduling & Pre-Seeded Per-Trip Seat Inventory
+- [ ] `TASK-011` — Frontend Admin Onboarding Portal (`/admin/operators`, `/admin/locations`)
+- [ ] `TASK-012` — Frontend Operator Supply Portal (`/operator/fleet`, `/routes`, `/trips`)
+- [ ] `TASK-013` — Backend Public Trip Search, Filter, Sort & Live Seat Map API
+- [ ] `TASK-014` — Backend Atomic `HOLD_SEATS` Transaction & `My Bookings` APIs
+- [ ] `TASK-015` — Backend `PaymentProvider` Abstraction, Sandbox & Idempotent `CONFIRM_PAYMENT`
+- [ ] `TASK-016` — Frontend Search Home, Results, Filters & Sort (`/`, `/search`)
+- [ ] `TASK-017` — Frontend Trip Details, `SeatMapGrid` & Auth-Preserving Flow (`/trips/[tripId]`)
+- [ ] `TASK-018` — Frontend Checkout, Sandbox Pay, Digital E-Ticket & `My Bookings`
+- [ ] `TASK-019` — Backend & Frontend Operator Counter Seat Sync & Manifest
+- [ ] `TASK-020` — Backend & Frontend Operator Revenue Overview (`/operator/revenue`)
+- [ ] `TASK-021` — Backend & Frontend Admin Oversight, Conflict Queue, Users & Analytics
+- [ ] `TASK-022` — Full Security, Concurrency & Cross-Browser Responsive Verification
+- [ ] `TASK-023` — Vercel Deployment Setup & Production Runbook
+- [ ] `TASK-024`–`TASK-026` — Post-MVP Extensions (`M6`)
+
 ---
 
 ## Milestone M0: Repository & Baseline Setup
 
-### `TASK-001` — Initialize Git Repository & Root Baseline
+### ✅ `TASK-001` — Initialize Git Repository & Root Baseline
+- **Status:** ✅ Done (`2026-12-03`)
 - **Priority / Milestone:** `P0` / `M0`
 - **Description:** Initialize Git (`git init`), create root `.gitignore` (excluding `node_modules`, `.env*`, `.next`, test artifacts) and root `README.md`, and commit the approved `docs/` specification baseline.
 - **Dependencies:** None
