@@ -11,7 +11,7 @@
 - [ ] `TASK-003` — Implement MongoDB Client, Migration Runner & BD Seeders
 - [ ] `TASK-004` — Implement Bangladesh Domain & Security Utilities
 - [ ] `TASK-005` — Configure BetterAuth + RBAC Middlewares
-- [ ] `TASK-006` — Scaffold `web/` Next.js App, Proxy, Design System & EN/BN i18n
+- [x] `TASK-006` — Scaffold `web/` Next.js App, Proxy, Design System & EN/BN i18n *(Completed: `2026-12-03`)*
 - [ ] `TASK-007` — Build Frontend Auth Pages & Operator Application Flow
 - [ ] `TASK-008` — Backend Locations & Operator Onboarding/Approval APIs
 - [ ] `TASK-009` — Backend Operator Fleet, Layouts, Routes & Stops APIs
@@ -81,7 +81,8 @@
 - **Acceptance Criteria:** Public signup creates `PASSENGER` only; client-injected `role: "ADMIN"` is ignored; `SUSPENDED` users rejected; cookies set `HttpOnly`/`SameSite=Lax`.
 - **Testing Requirements:** Pass `TC-009`, `TC-010`, `TC-011` (`Supertest` + `MongoMemoryReplSet`).
 
-### `TASK-006` — Scaffold `web/` Next.js App, Proxy, Design System & EN/BN i18n
+### ✅ `TASK-006` — Scaffold `web/` Next.js App, Proxy, Design System & EN/BN i18n
+- **Status:** ✅ Done (`2026-12-03`)
 - **Priority / Milestone:** `P0` / `M1`
 - **Description:** Initialize `web/` (Next.js App Router, plain JS, Tailwind CSS, `shadcn/ui` with `tsx: false`), configure `next.config.mjs` rewrites (`/api/auth/*`, `/api/v1/*` -> `SERVER_URL`), add Google Fonts (`Plus Jakarta Sans`, `Inter`, `Hind Siliguri`, `JetBrains Mono`), color tokens from `DESIGN_SYSTEM.md`, `en.json`/`bn.json` dictionaries, `LocaleSwitcher`, `BdtPrice`, `DhakaDateTime`, `BdPhoneInput`, and responsive Navbar/Shell.
 - **Dependencies:** `TASK-001`
