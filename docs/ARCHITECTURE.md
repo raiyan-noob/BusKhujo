@@ -26,7 +26,7 @@ BusKhujo/
         ├── db/             # Shared MongoDB client (global cached for serverless) & index bootstrap
         ├── auth/           # BetterAuth setup (MongoDB adapter, additionalFields, RBAC guards)
         ├── modules/        # Modular domain slices (locations, operators, coaches, trips, bookings, payments)
-        ├── middlewares/    # Auth/RBAC, Zod request validation, central error handler
+        ├── middlewares/    # Auth/RBAC, strict plain-JS request validation, central error handler
         └── utils/          # BD phone normalizer, Asia/Dhaka date utils, PNR generator
 ```
 
@@ -39,9 +39,9 @@ BusKhujo/
 - **Cross-Site Cookie Mitigation:** On `*.vercel.app`, `web` and `server` have different subdomains on the Public Suffix List, meaning browser cookies sent directly between them would be treated as third-party/cross-site and frequently blocked.
 - **Solution:** `web/next.config.mjs` proxies `/api/auth/:path*` and `/api/v1/:path*` to `SERVER_URL` (`server/` on Vercel). From the browser's perspective, all auth cookies and API calls are **same-origin** (`SameSite=Lax; HttpOnly; Secure`). Meanwhile, `server/` remains a fully independent Express.js application that also supports standard CORS for local development (`http://localhost:3000` -> `http://localhost:5000`).
 
-### Decision 2: Plain JavaScript (ESM) + Zod Boundary Validation
-- **Reasoning:** User explicitly requested plain JavaScript (`javascript`) and simple-to-medium complexity without TypeScript compilation overhead.
-- **Safeguard:** Use strict **Zod** schemas on all Express request bodies/query params and JSDoc annotations on shared service contracts so runtime invariants remain strong without `.ts` build steps.
+### Decision 2: Plain JavaScript (ESM) + Zero-Dependency Strict Boundary Validation
+- **Reasoning:** User explicitly requested plain JavaScript (`javascript`) without `zod` and with simple-to-medium complexity without TypeScript compilation overhead.
+- **Safeguard:** Use strict custom plain-JavaScript boundary validators (with explicit field allowlisting and type/range checks) on all Express request bodies/query params and JSDoc annotations on shared service contracts so runtime invariants remain strong without `.ts` build steps or external schema libraries.
 
 ### Decision 3: `shadcn/ui` (Plain JSX Mode) Instead of Mixing with `daisyUI`
 - **Reasoning:** Mixing `shadcn/ui` and `daisyUI` creates Tailwind token/class collisions. `shadcn/ui` supports plain JavaScript (`"tsx": false` in `components.json`) and gives accessible, composable primitives (Dialog, Select, Table, Badge, Tabs, Calendar) well suited for seat maps, countdown checkout, and operator dashboards.

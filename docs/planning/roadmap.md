@@ -59,7 +59,7 @@ Each folder installs cleanly with `npm install`, builds independently on Vercel 
 | `config/` | `env.js` (fail-fast env schema validation), `constants.js` (`Asia/Dhaka`, `HOLD_TTL_SECONDS`, `MAX_SEATS=4`, `SANDBOX` production lockout guard) |
 | `db/` | `client.js` (global cached `MongoClient` + `withTransaction` retry helper), `migrations/` (idempotent index & `$jsonSchema` runner), `seeds/` (standardized BD hubs & bootstrap Admin) |
 | `auth/` | `betterAuth.js` (`mongodbAdapter(db)`, `additionalFields` with `role` `input: false`, `trustedOrigins`) |
-| `middlewares/` | `requireAuth.js`, `requireRole.js`, `requireApprovedOperator.js`, `validate.js` (`.strict()` Zod), `rateLimiter.js`, `errorHandler.js` (sanitized errors + `requestId`) |
+| `middlewares/` | `requireAuth.js`, `requireRole.js`, `requireApprovedOperator.js`, `validate.js` (strict allowlisted plain-JS parser), `rateLimiter.js`, `errorHandler.js` (sanitized errors + `requestId`) |
 | `utils/` | `phone.js` (BD `+8801...` normalizer), `dhakaTime.js`, `pnr.js`, `audit.js` (`audit_logs` writer), `regex.js` |
 | `modules/locations/` | Public active hubs + Admin CRUD |
 | `modules/operators/` | Operator application (`PENDING`), profile lookup, Admin approval/suspension/direct creation |
@@ -72,11 +72,11 @@ Each folder installs cleanly with `npm install`, builds independently on Vercel 
 
 ---
 
-## 4. Shared Contracts & Validation Strategy (Plain JS + JSDoc + Zod)
+## 4. Shared Contracts & Validation Strategy (Plain JS + JSDoc, Zero Zod)
 
 Because `web/` and `server/` deploy as isolated Vercel Root Directories without a shared monorepo build step:
-1. **Authoritative Runtime Boundary (`server/`):** Every Express endpoint validates `params`, `query`, and `body` using strict Zod schemas (`.strict()`), rejecting unknown fields and NoSQL `$`-operator payloads, backed by MongoDB `$jsonSchema` validators.
-2. **Client Validation Mirror (`web/src/lib/`):** `web/` maintains lightweight client-side Zod/helper validators (`constants.js`, `validators.js`) matching business constants (`MAX_SEATS = 4`, `HOLD_TTL_MINUTES = 5`, BD phone regex, `COACH_TYPES`) for instant mobile UX feedback.
+1. **Authoritative Runtime Boundary (`server/`):** Every Express endpoint validates `params`, `query`, and `body` using zero-dependency strict plain-JavaScript boundary validators (explicit field allowlisting, type/enum/range checks, and rejection of unknown fields or NoSQL `$`-operator payloads), backed by MongoDB `$jsonSchema` validators.
+2. **Client Validation Mirror (`web/src/lib/`):** `web/` maintains lightweight client-side plain-JS helper validators (`constants.js`, `validators.js`) matching business constants (`MAX_SEATS = 4`, `HOLD_TTL_MINUTES = 5`, BD phone regex, `COACH_TYPES`) for instant mobile UX feedback.
 3. **Contract Synchronization:** JSDoc typedefs in `server/src/` + API integration tests (`Supertest`) and `TC-001`–`TC-008` verify parity between client and server rules on every slice.
 
 ---

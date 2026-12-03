@@ -3,7 +3,7 @@
 **Database Engine:** MongoDB 7+ (Official Node.js `mongodb` Driver)  
 **Timezone Standard:** All `Date` fields store UTC instants; business calendar evaluation uses `Asia/Dhaka` (`UTC+06:00`).  
 **Currency Standard:** Whole integer Bangladeshi Taka (`Int32` BDT / `৳`).  
-**Validation Layer:** Enforced via MongoDB `$jsonSchema` collection validators + Express Zod schemas.
+**Validation Layer:** Enforced via MongoDB `$jsonSchema` collection validators + strict plain-JS Express boundary validators.
 
 ---
 

@@ -128,7 +128,7 @@ Each functional requirement carries a unique ID (`FR-XXX`), priority (`Must`, `S
 | **NFR-005** | **Timezone Determinism** | All date calculations **shall** produce identical results for `Asia/Dhaka` regardless of the host OS timezone (`UTC` on Vercel vs. local dev). | PRD §3.2 |
 | **NFR-006** | **Serverless Compatibility** | Backend `server/` **shall** rely on zero in-memory timers, cron daemons, or local filesystem state for seat lock expiry, using timestamp-based lazy expiration and globally pooled MongoDB connections. | PRD §1 |
 | **NFR-007** | **Security** | Passwords **shall** be salted and hashed via BetterAuth; session cookies **shall** be `HttpOnly`, `SameSite=Lax` (via same-origin proxy), and `Secure` in production; all protected endpoints **shall** enforce server-side authentication and RBAC. | PRD §2.1–2.3 |
-| **NFR-008** | **Input Validation** | Every API endpoint **shall** validate payloads using strict schemas (Zod) and reject malformed inputs with structured error responses. | PRD §3.4 |
+| **NFR-008** | **Input Validation** | Every API endpoint **shall** validate payloads using strict allowlisted plain-JS schemas and reject malformed inputs with structured error responses. | PRD §3.4 |
 | **NFR-009** | **Performance (Target)** | Under normal single-region load (MongoDB Atlas + Vercel), search and seat-map reads **should** target `< 500ms` p95 response time (excluding serverless cold starts), and atomic seat-hold transactions **should** target `< 800ms` p95. *(Targets to be benchmarked during verification.)* | PRD §1 |
 | **NFR-010** | **Maintainability & Modularity** | `web/` and `server/` **shall** remain decoupled in separate directories with modular domain slices, clear separation of concerns, and no TypeScript build dependency (plain JS ESM). | PRD §1 |
 
@@ -334,7 +334,7 @@ A trip is returned if and only if:
 | **Booking Cutoff Passed During Checkout** | Hold request rejected if `now >= departureAt - cutoffMinutes`; payment after valid hold still honors active 5m lock if within `holdExpiresAt`. | `422 Unprocessable Entity` (`BOOKING_CUTOFF_PASSED`). |
 | **MongoDB Transient Transaction Error** | Driver `withTransaction` retries transient commit/write-conflict errors automatically up to driver limit, then returns safe failure. | `503 Service Unavailable` (`RETRYABLE_ERROR`); UI prompts user to retry. |
 | **Unauthorized / Cross-Tenant Access** | RBAC middleware verifies session & `operatorId`/`userId` ownership before any DB write. | `401 Unauthorized` (unauthenticated) or `403 Forbidden` (wrong role/owner). |
-| **Invalid BD Phone / Past Date / >4 Seats** | Zod schema rejects request before starting any DB transaction. | `400 Bad Request` / `422` with localized `en`/`bn` field error messages. |
+| **Invalid BD Phone / Past Date / >4 Seats** | Strict boundary validator rejects request before starting any DB transaction. | `400 Bad Request` / `422` with localized `en`/`bn` field error messages. |
 
 ---
 

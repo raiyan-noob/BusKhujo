@@ -7,7 +7,7 @@
 
 ## Progress Tracker
 - [x] `TASK-001` — Initialize Git Repository & Root Baseline *(Completed: commit `200c75a`)*
-- [ ] `TASK-002` — Scaffold `server/` Express ESM Core & Config
+- [x] `TASK-002` — Scaffold `server/` Express ESM Core & Config *(Completed: zero-Zod core + base `web/` folder initialized)*
 - [ ] `TASK-003` — Implement MongoDB Client, Migration Runner & BD Seeders
 - [ ] `TASK-004` — Implement Bangladesh Domain & Security Utilities
 - [ ] `TASK-005` — Configure BetterAuth + RBAC Middlewares
@@ -48,9 +48,10 @@
 
 ## Milestone M1: Foundation, Database Setup & Authentication
 
-### `TASK-002` — Scaffold `server/` Express ESM Core & Config
+### ✅ `TASK-002` — Scaffold `server/` Express ESM Core & Config
+- **Status:** ✅ Done (`2026-12-03`) — *Updated: zero Zod; also created base `web/` Next.js scaffold*
 - **Priority / Milestone:** `P0` / `M1`
-- **Description:** Initialize `server/package.json` (`"type": "module"`, plain JS), install core deps (`express`, `mongodb`, `better-auth`, `zod`, `helmet`, `cors`, `express-rate-limit`, `dotenv`), create `config/env.js` (fail-fast Zod env validator + `SANDBOX` prod guard), `vercel.json`, `api/index.js`, `src/app.js`, `src/index.js`, `middlewares/errorHandler.js`, and `GET /api/v1/health`.
+- **Description:** Initialize `server/package.json` (`"type": "module"`, plain JS), install core deps (`express`, `mongodb`, `better-auth`, `helmet`, `cors`, `express-rate-limit`, `dotenv` — **no `zod`**), create `config/env.js` (fail-fast plain-JS env validator + `SANDBOX` prod guard), `vercel.json`, `api/index.js`, `src/app.js`, `src/index.js`, `middlewares/errorHandler.js`, and `GET /api/v1/health`, plus base `web/` Next.js app folder (`package.json`, `next.config.mjs` proxy, placeholder homepage).
 - **Dependencies:** `TASK-001`
 - **Expected Deliverables:** `server/` skeleton booting locally and exporting Express app for Vercel.
 - **Acceptance Criteria:** Server starts cleanly; missing `BETTER_AUTH_SECRET` fails fast; `/api/v1/health` returns `{ ok: true, timezone: "Asia/Dhaka" }`.
@@ -66,7 +67,7 @@
 
 ### `TASK-004` — Implement Bangladesh Domain & Security Utilities
 - **Priority / Milestone:** `P0` / `M1`
-- **Description:** Implement `utils/phone.js` (`+8801[3-9]XXXXXXXX` validation/normalizer), `utils/dhakaTime.js` (`Asia/Dhaka` date-window & cutoff math), `utils/pnr.js`, `utils/audit.js` (`audit_logs` writer), and `middlewares/validate.js` (`.strict()` Zod parser stripping NoSQL operators).
+- **Description:** Implement `utils/phone.js` (`+8801[3-9]XXXXXXXX` validation/normalizer), `utils/dhakaTime.js` (`Asia/Dhaka` date-window & cutoff math), `utils/pnr.js`, `utils/audit.js` (`audit_logs` writer), and `middlewares/validate.js` (strict allowlisted plain-JS parser stripping NoSQL operators).
 - **Dependencies:** `TASK-002`
 - **Expected Deliverables:** `server/src/utils/*`, `server/src/middlewares/validate.js`.
 - **Acceptance Criteria:** All date calculations produce identical UTC outputs regardless of `process.env.TZ`; invalid BD prefixes (`011`, `012`) rejected.
@@ -104,7 +105,7 @@
 - **Priority / Milestone:** `P0` / `M2`
 - **Description:** Build `modules/locations/` (public active list, Admin CRUD) and `modules/operators/` (passenger application -> `PENDING`, Admin approve/suspend with role promotion + session check + `audit_logs`, Admin direct create operator).
 - **Dependencies:** `TASK-005`
-- **Expected Deliverables:** `locations` and `operators` Express routes, services, and Zod schemas.
+- **Expected Deliverables:** `locations` and `operators` Express routes, services, and strict plain-JS validators.
 - **Acceptance Criteria:** `PENDING` operators blocked (`403`) from supply routes; Admin approval atomically sets `APPROVED` + `role: "OPERATOR"` + audit entry.
 - **Testing Requirements:** Pass `TC-012`, `TC-013`, `TC-014`, `TC-015`.
 
@@ -156,7 +157,7 @@
 - **Priority / Milestone:** `P0` / `M3`
 - **Description:** Implement `POST /api/v1/bookings/hold` (`1..4` seats, sorted `seatCodes`, `withTransaction`, lazy lock reclamation updating stale `isActiveSeatClaim: false`, `BR-012` same-trip anti-hoarding, `OQ-006` global pending hold cap, server-computed BDT fare with `0` fee, 5-min `holdExpiresAt`, `tripSnapshot`) + `GET /api/v1/bookings/my` and `GET /api/v1/bookings/:id` (strict owner check).
 - **Dependencies:** `TASK-013`
-- **Expected Deliverables:** `modules/bookings/` service, routes, and Zod schemas.
+- **Expected Deliverables:** `modules/bookings/` service, routes, and strict plain-JS validators.
 - **Acceptance Criteria:** Partial conflict rolls back cleanly (`409`); parallel requests for same seat yield exactly 1 winner; client-tampered prices ignored/rejected; non-owner `GET` returns `403`.
 - **Testing Requirements:** Pass `TC-025`, `TC-026`, `TC-027`, `TC-028`, `TC-029`, `TC-032`, `TC-033`, `TC-047`.
 

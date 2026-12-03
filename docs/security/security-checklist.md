@@ -26,7 +26,7 @@
 - [ ] **Admin Safeguards:** Admins cannot self-suspend or remove their own `ADMIN` role; all admin operator approvals/suspensions write to `audit_logs`.
 
 ## 3. Input Validation & Injection Defense (`THREAT-03`, `THREAT-07`)
-- [ ] **Strict Zod Schemas:** All `req.body`, `req.query`, and `req.params` validated with `.strict()` Zod schemas before service execution.
+- [ ] **Strict Boundary Schemas:** All `req.body`, `req.query`, and `req.params` validated with strict allowlisted plain-JS validators (no unknown keys) before service execution.
 - [ ] **NoSQL Injection Guard:** Query builders reject unexpected objects/operators (`$ne`, `$gt`, `$where`) in string/ID fields and cast IDs explicitly via validated `ObjectId`.
 - [ ] **ReDoS Prevention:** Search routes use exact `locations._id` / `slug` matching; any admin text filter escapes regex metacharacters and caps input length (`<= 64`).
 - [ ] **BD Domain Validation:** BD phone numbers validated and normalized strictly to `^\+8801[3-9]\d{8}$`; dates evaluated deterministically in `Asia/Dhaka`.

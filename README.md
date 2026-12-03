@@ -7,8 +7,8 @@ A production-oriented, full-stack intercity bus ticket aggregation and booking p
 ```text
 BusKhujo/
 ├── docs/       # Approved PRD, Architecture, SRS, MongoDB Design, UX Wireframes, Security & QA specs
-├── server/     # Express.js + BetterAuth + MongoDB API (Planned: TASK-002+)
-└── web/        # Next.js App Router + Tailwind + shadcn/ui JSX (Planned: TASK-006+)
+├── server/     # Express.js + BetterAuth + MongoDB API (Core scaffold initialized)
+└── web/        # Next.js App Router + Tailwind + shadcn/ui JSX (Base scaffold initialized; UI in TASK-006+)
 ```
 
 ## Documentation Baseline

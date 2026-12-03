@@ -17,7 +17,7 @@
 [web/ — Next.js App Router on Vercel]
        │  Same-Origin Proxy (/api/auth/*, /api/v1/*)
        ▼  ── Trust Boundary 2: Proxy-to-Backend Boundary ──
-[server/ — Express.js + BetterAuth + Zod + Domain Services]
+[server/ — Express.js + BetterAuth + Plain-JS Validators + Domain Services]
        │
        ├──► ── Trust Boundary 3: Database Network & TLS ──
        │         [MongoDB Atlas Replica Set (17 Collections)]
@@ -40,10 +40,10 @@
 | STRIDE Category | Target Component | Key BusKhujo Threats | Primary Controls |
 |---|---|---|---|
 | **S — Spoofing** | Auth, Payment Callbacks, Proxy Headers | Credential stuffing, session hijacking, forged payment success callbacks, spoofed `X-Forwarded-For` | BetterAuth salted hashing, `HttpOnly`/`SameSite=Lax`/`Secure` cookies, server-to-server `val_id` verification, trusted proxy config |
-| **T — Tampering** | Checkout Payload, Role Fields, NoSQL Queries | Client price/seat tampering, `role: "ADMIN"` mass assignment, NoSQL `$ne`/`$gt` injection, `boardingStopId` swap | Server-derived BDT fares, `role` `input: false`, Zod strict schemas, explicit `ObjectId` casting |
+| **T — Tampering** | Checkout Payload, Role Fields, NoSQL Queries | Client price/seat tampering, `role: "ADMIN"` mass assignment, NoSQL `$ne`/`$gt` injection, `boardingStopId` swap | Server-derived BDT fares, `role` `input: false`, strict allowlisted plain-JS validators, explicit `ObjectId` casting |
 | **R — Repudiation** | Counter Blocks, Operator Approval, Payments | Operator denying counter seat block, Admin denying approval, duplicate payment callback disputes | Append-only `audit_logs` (`actorUserId`, `beforeState`, `afterState`, `requestId`), `payments.rawCallbackPayload` |
 | **I — Information Disclosure** | Public Seat Map, Operator Manifests, Logs | Public API leaking `lockedByUserId`/phone, Operator A reading Operator B manifest, stack traces/secrets in logs | Strict DTO response projection, `operatorId` tenant filters, centralized sanitized error handler |
-| **D — Denial of Service** | Seat Hold Endpoint, Search, Auth | Automated seat-hoarding bots locking all seats every 5 mins, ReDoS on search, connection pool exhaustion | `BR-012` single active hold per trip, cross-trip hold cap, rate limiting, cached `MongoClient`, Zod string limits |
+| **D — Denial of Service** | Seat Hold Endpoint, Search, Auth | Automated seat-hoarding bots locking all seats every 5 mins, ReDoS on search, connection pool exhaustion | `BR-012` single active hold per trip, cross-trip hold cap, rate limiting, cached `MongoClient`, strict input string limits |
 | **E — Elevation of Privilege** | BetterAuth Signup, Operator Portal, Admin APIs | Passenger self-promoting to `OPERATOR`/`ADMIN`, `PENDING` operator publishing trips, BOLA on `/bookings/:id` | Server-enforced RBAC middleware, `approvalStatus === "APPROVED"` gate, resource ownership checks |
 
 ---
@@ -97,7 +97,7 @@
 - **Risk Severity:** **Critical**
 - **Mitigation Strategy:** Never accept prices, totals, or seat statuses from client requests; compute all fares server-side from database `trip_seat_inventory` rows, validate stop ownership against `trip.routeId`, and enforce strict `booking.userId === req.user.id` ownership checks.
 - **Recommended Security Controls:**
-  - Whitelist Zod input fields strictly (`tripId`, `seatCodes`, `boardingStopId`, `droppingStopId`, `contactName`, `contactPhone`, `passengers`). Reject unknown properties (`.strict()`).
+  - Whitelist input fields strictly (`tripId`, `seatCodes`, `boardingStopId`, `droppingStopId`, `contactName`, `contactPhone`, `passengers`). Reject unknown properties in plain-JS boundary validators.
   - Verify `boardingStopId` and `droppingStopId` belong to `trip.routeId`, `boardingStop.stopType` allows boarding, `droppingStop.stopType` allows dropping, and `boardingStop.stopOrder < droppingStop.stopOrder`.
   - Derive `subtotalBdt` and `totalAmountBdt` exclusively from `trip_seat_inventory.fareBdt` inside the hold transaction.
   - Enforce `userId === session.user.id` on all `GET /bookings/:id`, payment initiation, and e-ticket endpoints.
@@ -165,9 +165,9 @@
 - **Potential Impact:** Unauthorized data filtering/extraction, API event-loop hang (DoS), or stored XSS leading to Admin/Operator session theft.
 - **Likelihood:** Medium
 - **Risk Severity:** **High**
-- **Mitigation Strategy:** Validate and coerce every input strictly with Zod primitives before touching MongoDB, never construct `$regex` from raw unescaped input, and rely on React's default JSX escaping with zero `dangerouslySetInnerHTML`.
+- **Mitigation Strategy:** Validate and coerce every input strictly with plain-JS primitive type/allowlist checks before touching MongoDB, never construct `$regex` from raw unescaped input, and rely on React's default JSX escaping with zero `dangerouslySetInnerHTML`.
 - **Recommended Security Controls:**
-  - Parse `req.body`, `req.query`, and `req.params` with strict Zod schemas (requiring exact `z.string()`, `z.number().int()`, `z.enum()`, and `ObjectId` format checks) + strip `$`-prefixed keys / reject non-primitive query objects.
+  - Parse `req.body`, `req.query`, and `req.params` with strict allowlisted plain-JS validators (requiring exact string, integer, enum, and `ObjectId` format checks) + strip `$`-prefixed keys / reject non-primitive query objects.
   - Enforce MongoDB `$jsonSchema` validation (`validationLevel: "strict"`) on collections as defense-in-depth.
   - Avoid `new RegExp(input)`; use exact standardized `locations._id` / `slug` lookups for search and escape regex metacharacters with strict max length (`<= 64`) for admin keyword filters.
   - Enforce `helmet` CSP/XSS headers and forbid `dangerouslySetInnerHTML` in `web/` (especially in printable e-ticket components).
@@ -218,7 +218,7 @@
 - **Potential Impact:** Payment gateway credential compromise, database breach, or remote code execution on Vercel serverless functions.
 - **Likelihood:** Low–Medium
 - **Risk Severity:** **High**
-- **Mitigation Strategy:** Keep all secrets strictly inside `server/` environment variables (never `NEXT_PUBLIC_*`), hardcode/allowlist payment gateway base URLs by environment, validate external responses with Zod, enforce MongoDB TLS + least-privilege DB user, and audit npm dependencies continuously.
+- **Mitigation Strategy:** Keep all secrets strictly inside `server/` environment variables (never `NEXT_PUBLIC_*`), hardcode/allowlist payment gateway base URLs by environment, validate external responses with strict plain-JS schemas, enforce MongoDB TLS + least-privilege DB user, and audit npm dependencies continuously.
 - **Recommended Security Controls:**
   - Prefix zero sensitive keys with `NEXT_PUBLIC_`; store `MONGODB_URI`, `BETTER_AUTH_SECRET`, and future `SSLCOMMERZ_STORE_ID` / `SSLCOMMERZ_STORE_PASSWD` exclusively in `server/` env vars.
   - Validate SSLCommerz validation API responses with strict timeouts (`<= 10s`), schema validation, and fixed official SSLCommerz sandbox/live base URLs (preventing SSRF).

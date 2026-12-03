@@ -16,7 +16,7 @@
 | **Schema & Layout Modeling** | Native BSON documents fit variable coach geometries (`2x2`, `2x1`, `SLEEPER_2x1`, multi-deck) and immutable trip/e-ticket snapshots cleanly without ORM impedance. | Strong relational tables; variable layouts stored via `JSONB` alongside relational rows. |
 | **Referential Integrity Across 16 Entities** | No database-enforced foreign keys across collections; referential integrity and cascade/restrict guards **must** be enforced in the Node.js service layer and transactions. | Native foreign keys (`ON DELETE RESTRICT/CASCADE`) enforced at the storage layer. |
 | **Concurrency & Double-Booking Prevention** | Supported reliably via **pre-seeded `trip_seat_inventory`**, compound unique index `{ tripId: 1, seatCode: 1 }`, partial unique index on active seat claims (`partialFilterExpression: { isActiveSeatClaim: true }`), atomic `findOneAndUpdate`, and replica-set multi-document ACID transactions. | Native row-level `SELECT ... FOR UPDATE`, partial unique indexes, and ACID transactions. |
-| **Validation Constraints** | Collection-level `$jsonSchema` validators + strict Zod boundary validation in Express services. | Native `CHECK` constraints, `ENUM`s, and `NOT NULL` enforced in SQL. |
+| **Validation Constraints** | Collection-level `$jsonSchema` validators + strict plain-JS boundary validation in Express services. | Native `CHECK` constraints, `ENUM`s, and `NOT NULL` enforced in SQL. |
 | **BetterAuth & Serverless (Vercel) Fit** | Official `mongodbAdapter(db)` shares one globally cached `MongoClient` pool across BetterAuth and Express modules with zero extra ORM layer. | Official `pg` adapter; typically requires PgBouncer/HTTP pooler on serverless. |
 | **Operational Requirement** | Requires a **MongoDB Replica Set** (included out-of-the-box on MongoDB Atlas M0+; local `mongod` requires `--replSet rs0`) for multi-document transactions. | Single PostgreSQL instance supports transactions out of the box. |
 
@@ -25,7 +25,7 @@ Per project requirements, **MongoDB is the sole database engine** for BusKhujo. 
 1. **Normalize operational collections** (`trip_seat_inventory`, `booking_passengers`, `payments`, `route_stops`, `audit_logs`) instead of embedding unbounded arrays.
 2. **Enforce partial unique indexes** (`partialFilterExpression`) so two active bookings can never claim the same trip seat or record duplicate captured payments.
 3. **Use multi-document ACID transactions (`session.withTransaction`)** on a replica set for `CREATE_TRIP`, `HOLD_SEATS`, `CONFIRM_PAYMENT`, and `COUNTER_SEAT_SYNC`.
-4. **Enforce `$jsonSchema` collection validators + Express Zod schemas** to compensate for the absence of SQL `CHECK` and `FOREIGN KEY` constraints.
+4. **Enforce `$jsonSchema` collection validators + strict plain-JS boundary validators** to compensate for the absence of SQL `CHECK` and `FOREIGN KEY` constraints.
 5. **Embed immutable snapshots** (`seatLayoutSnapshot`, `tripSnapshot`) where historical e-ticket immutability is required (`BR-011`).
 
 ---
@@ -82,7 +82,7 @@ Since MongoDB does not enforce foreign keys natively, relationships use typed `O
 
 ## 5. Data Validation Constraints (MongoDB `$jsonSchema` + Service Layer)
 
-Every collection uses a MongoDB `$jsonSchema` validator (`validationLevel: "strict"`, `validationAction: "error"`) paired with Zod schemas in Express:
+Every collection uses a MongoDB `$jsonSchema` validator (`validationLevel: "strict"`, `validationAction: "error"`) paired with strict plain-JS boundary validators in Express:
 - **BD Phone Format:** `pattern: "^\\+8801[3-9][0-9]{8}$"` on `users.phone`, `operators.contactPhone`, `bookings.contactPhone`, and `booking_passengers.passengerPhone` (when string).
 - **Currency & Integer BDT:** `currency: { enum: ["BDT"] }`, `bsonType: "int"`, `minimum: 1` on fares (`fareBdt`, `baseFareBdt`, `subtotalBdt`).
 - **Seat Count Cap (`BR-003`):** `seatCount: { bsonType: "int", minimum: 1, maximum: 4 }` on `bookings`.

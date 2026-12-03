@@ -9,4 +9,4 @@ The initial Phase 1 draft schema has been expanded into the complete 17-collecti
 - **Complete Entity Relationship Diagram (Mermaid):** [ER_DIAGRAM.md](./database/ER_DIAGRAM.md)
 - **Full Collection & Index Data Dictionary:** [DATA_DICTIONARY.md](./database/DATA_DICTIONARY.md)
 
-*(Refer to those three files as the single source of truth for all collections, `$jsonSchema` / Zod validations, partial unique indexes, and MongoDB multi-document transaction flows.)*
+*(Refer to those three files as the single source of truth for all collections, `$jsonSchema` / plain-JS boundary validations, partial unique indexes, and MongoDB multi-document transaction flows.)*

@@ -18,9 +18,9 @@ BusKhujo is a financial and inventory-sensitive intercity bus ticketing platform
 
 | # | Testing Discipline | Scope & Focus | Recommended Tooling (Plain JS / `npm`) |
 |---|---|---|---|
-| **1** | **Unit Testing** | Pure domain helpers: BD phone normalizer (`+8801...`), `Asia/Dhaka` date/cutoff calculations, BDT formatting (`en`/`bn`), deterministic seat sorting, PNR generator, Zod validation schemas, i18n dictionary completeness. | `Vitest` (or `node:test`) |
+| **1** | **Unit Testing** | Pure domain helpers: BD phone normalizer (`+8801...`), `Asia/Dhaka` date/cutoff calculations, BDT formatting (`en`/`bn`), deterministic seat sorting, PNR generator, plain-JS validation helpers, i18n dictionary completeness. | `Vitest` (or `node:test`) |
 | **2** | **Integration Testing** | Express service modules wired to a real MongoDB Replica Set (`trip` creation + seat pre-seeding, `HOLD_SEATS`, `CONFIRM_PAYMENT`, operator approval promotion, `audit_logs` writes). | `Vitest` + `MongoMemoryReplSet` (or Atlas Test Cluster) |
-| **3** | **API Testing** | Full HTTP contract testing on Express (`server/src/app.js`): status codes, headers, BetterAuth session cookies, Zod `400`/`422` errors, `401`/`403` RBAC, `409` conflicts, response DTO projections (no PII leaks). | `Vitest` + `Supertest` |
+| **3** | **API Testing** | Full HTTP contract testing on Express (`server/src/app.js`): status codes, headers, BetterAuth session cookies, boundary validator `400`/`422` errors, `401`/`403` RBAC, `409` conflicts, response DTO projections (no PII leaks). | `Vitest` + `Supertest` |
 | **4** | **Frontend Component Testing** | `web/` React components (`SeatMapGrid`, `RouteSearchForm`, `HoldCountdownBanner`, `BdPhoneInput`, `DigitalTicketCard`, `LocaleSwitcher`): 4-seat cap enforcement, `en`/`bn` rendering, disabled states, print structure. | `Vitest` + `React Testing Library` + `@testing-library/user-event` |
 | **5** | **End-to-End (E2E) Testing** | Full browser journeys through Next.js proxy -> Express -> MongoDB: Passenger search->seat->login->5m hold->Sandbox pay->E-ticket; Operator onboarding->admin approve->fleet->route->trip->counter block; Admin conflict queue. | `Playwright` |
 | **6** | **Database Transaction Testing** | Atomicity & rollback of `session.withTransaction`: partial multi-seat failure rollback, unique `{ tripId, seatCode }`, partial unique `{ tripSeatId }` (`isActiveSeatClaim: true`), transient write-conflict retry behavior. | `Vitest` + `MongoMemoryReplSet` |
@@ -51,7 +51,7 @@ BusKhujo is a financial and inventory-sensitive intercity bus ticketing platform
 |---|---|---|
 | **Domain Utilities (`Asia/Dhaka`, BD Phone, BDT, Seat Sort)** | `>= 95%` line & branch | `100%` of phone regex, cutoff math, and Dhaka date window boundaries |
 | **Booking, Seat Lock, Payment & Counter Sync Services** | `>= 90%` line & branch | `100%` of transaction rollback, expiry conflict, and idempotency branches |
-| **Express Middlewares (Auth, RBAC, Zod, Error Sanitizer)** | `>= 90%` line & branch | `100%` of role/approval/ownership denial paths |
+| **Express Middlewares (Auth, RBAC, Validation, Error Sanitizer)** | `>= 90%` line & branch | `100%` of role/approval/ownership denial paths |
 | **API Endpoints (`server/`)** | `>= 85%` route coverage | `100%` of happy + `400`/`401`/`403`/`409` paths for core booking & admin flows |
 | **Frontend Domain Components (`web/`)** | `>= 75%` component logic | `100%` of `SeatMapGrid` 4-seat cap, `HoldCountdownBanner`, `BdPhoneInput`, `LocaleSwitcher` |
 | **E2E Critical Journeys (`Playwright`)** | `100%` of MVP user journeys | All Passenger (1–8), Operator core (1–5), and Admin approval/conflict journeys |

@@ -102,7 +102,7 @@
 
 | ID | Trace | Scenario & Steps | Expected Result | Layer |
 |---|---|---|---|---|
-| **TC-043** | `THREAT-07` | Send NoSQL injection payload `{ "email": { "$ne": null } }` to login and `?coachType[$gt]=` to search. | Zod rejects non-string inputs with `400`; zero unintended query execution. | Security / API |
+| **TC-043** | `THREAT-07` | Send NoSQL injection payload `{ "email": { "$ne": null } }` to login and `?coachType[$gt]=` to search. | Strict boundary validator rejects non-string inputs with `400`; zero unintended query execution. | Security / API |
 | **TC-044** | `THREAT-08` | Unauthenticated user calls `GET /api/v1/trips/:tripId` on a trip with locked, booked, and counter-blocked seats. | Response contains seat status (`LOCKED`/`BOOKED`/`BLOCKED`) and fare only; zero `userId`, `bookingId`, `phone`, or `email`. | Security / API |
 | **TC-045** | `THREAT-01` | Open `/auth/login?redirect=https://evil.example` and sign in. | Redirects safely to `/` (or `/dashboard`), blocking external domain redirect. | Security / E2E |
 | **TC-046** | `THREAT-05` | Boot `server/` with `APP_ENV=production` and `PAYMENT_PROVIDER=SANDBOX` (without explicit test override). | Startup guard fails closed or blocks sandbox payment routes (`403`/`503`). | Security / Integration |
