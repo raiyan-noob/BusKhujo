@@ -1,0 +1,101 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import { Bus, Menu } from "lucide-react";
+import { useLocale } from "@/i18n/LocaleProvider";
+import { LocaleSwitcher } from "@/components/domain/LocaleSwitcher";
+import { Button } from "@/components/ui/button";
+import { Sheet } from "@/components/ui/sheet";
+
+/**
+ * Responsive mobile-first navigation header with bilingual switcher and slide-over drawer.
+ */
+export function Navbar() {
+  const { t } = useLocale();
+  const [drawerOpen, setDrawerOpen] = useState(false);
+
+  const navLinks = [
+    { href: "/", label: t("nav.searchBuses") },
+    { href: "/dashboard", label: t("nav.myBookings") },
+    { href: "/auth/apply-operator", label: t("nav.forOperators") },
+  ];
+
+  return (
+    <header className="sticky top-0 z-40 border-b border-[var(--border-subtle)] bg-white/95 backdrop-blur-xs print:hidden">
+      <div className="mx-auto flex h-14 max-w-[1200px] items-center justify-between px-4 lg:h-16">
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setDrawerOpen(true)}
+            aria-label={t("nav.menu")}
+            className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-slate-700 hover:bg-slate-100 md:hidden"
+          >
+            <Menu className="h-5 w-5" />
+          </button>
+          <Link href="/" className="flex items-center gap-2 font-bold text-[var(--text-primary)]">
+            <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--brand-primary)] text-white">
+              <Bus className="h-4 w-4" />
+            </span>
+            <span className="text-lg tracking-tight">{t("app.name")}</span>
+          </Link>
+        </div>
+
+        <nav className="hidden items-center gap-6 md:flex">
+          {navLinks.map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              className="text-sm font-medium text-[var(--text-secondary)] transition-colors hover:text-[var(--brand-primary)]"
+            >
+              {item.label}
+            </Link>
+          ))}
+        </nav>
+
+        <div className="flex items-center gap-2">
+          <LocaleSwitcher />
+          <div className="hidden items-center gap-2 sm:flex">
+            <Link href="/auth/login">
+              <Button variant="ghost" size="sm">
+                {t("nav.signIn")}
+              </Button>
+            </Link>
+            <Link href="/auth/register">
+              <Button size="sm">{t("nav.register")}</Button>
+            </Link>
+          </div>
+        </div>
+      </div>
+
+      <Sheet
+        open={drawerOpen}
+        onOpenChange={setDrawerOpen}
+        title={t("app.name")}
+        closeLabel={t("nav.close")}
+      >
+        <nav className="flex flex-col gap-1">
+          {navLinks.map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              onClick={() => setDrawerOpen(false)}
+              className="rounded-lg px-3 py-2.5 text-sm font-medium text-[var(--text-primary)] hover:bg-slate-100"
+            >
+              {item.label}
+            </Link>
+          ))}
+          <hr className="my-3 border-[var(--border-subtle)]" />
+          <Link href="/auth/login" onClick={() => setDrawerOpen(false)}>
+            <Button variant="outline" className="w-full justify-center">
+              {t("nav.signIn")}
+            </Button>
+          </Link>
+          <Link href="/auth/register" onClick={() => setDrawerOpen(false)} className="mt-2">
+            <Button className="w-full justify-center">{t("nav.register")}</Button>
+          </Link>
+        </nav>
+      </Sheet>
+    </header>
+  );
+}

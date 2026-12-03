@@ -6,9 +6,32 @@
   --text-primary: #0f172a;
   --text-secondary: #475569;
   --brand-primary: #047857;
+  --brand-hover: #065f46;
+  --accent-warm: #d97706;
+  --status-success: #15803d;
+  --status-danger: #b91c1c;
+  --border-subtle: #e2e8f0;
+  --font-bangla: "Hind Siliguri";
 }
 
 body {
   background-color: var(--bg-canvas);
   color: var(--text-primary);
+  font-family: var(--font-sans), var(--font-bangla), system-ui, sans-serif;
+  line-height: 1.55;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-display), var(--font-bangla), system-ui, sans-serif;
+}
+
+.font-mono {
+  font-family: var(--font-mono), ui-monospace, SFMono-Regular, monospace;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
 }

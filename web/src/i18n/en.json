@@ -1,0 +1,78 @@
+{
+  "app": {
+    "name": "BusKhujo",
+    "tagline": "Intercity Bus Tickets Across Bangladesh",
+    "timezoneNote": "All times shown in Bangladesh Standard Time (Asia/Dhaka)",
+    "noExtraFee": "Exact counter fare • Zero platform fee"
+  },
+  "nav": {
+    "searchBuses": "Search Buses",
+    "myBookings": "My Bookings",
+    "forOperators": "For Operators",
+    "signIn": "Sign In",
+    "register": "Register",
+    "menu": "Menu",
+    "close": "Close",
+    "switchLanguage": "Switch language"
+  },
+  "home": {
+    "badge": "Bangladesh Intercity Ticketing",
+    "heroTitle": "Book Verified Intercity Bus Tickets Across Bangladesh",
+    "heroSubtitle": "Search approved operators, pick your exact seat with a 5-minute checkout lock, and get an instant printable e-ticket.",
+    "previewTitle": "Bilingual & Bangladesh-Ready Foundation",
+    "sampleRoute": "Dhaka → Cox's Bazar",
+    "sampleDepartureLabel": "Departure (Dhaka Time)",
+    "sampleFareLabel": "Fare per seat"
+  },
+  "search": {
+    "from": "From",
+    "to": "To",
+    "travelDate": "Travel Date",
+    "today": "Today",
+    "tomorrow": "Tomorrow",
+    "searchCta": "Search Buses",
+    "noResults": "No scheduled buses found for this date",
+    "soldOut": "Sold Out"
+  },
+  "seatMap": {
+    "available": "Available",
+    "selected": "Selected",
+    "locked": "In Checkout",
+    "booked": "Sold",
+    "blocked": "Counter",
+    "maxSeatsNotice": "Maximum 4 seats allowed per booking.",
+    "nonCancellableNotice": "Tickets are non-cancellable and non-refundable after confirmation.",
+    "lowerDeck": "Lower Deck",
+    "upperDeck": "Upper Deck"
+  },
+  "checkout": {
+    "holdExpiresIn": "Hold expires in",
+    "holdExpired": "Your 5-minute seat hold has expired.",
+    "serviceFee": "Platform Fee",
+    "totalPayable": "Total Payable",
+    "payNow": "Pay Now",
+    "noSmsNotice": "No SMS is sent — view or print your e-ticket anytime in My Bookings."
+  },
+  "phone": {
+    "label": "Bangladeshi Mobile Number",
+    "placeholder": "1712345678",
+    "hint": "Enter an 11-digit BD mobile number (013–019).",
+    "invalid": "Please enter a valid Bangladeshi mobile number (+88013–019)."
+  },
+  "status": {
+    "PENDING_PAYMENT": "Pending Payment",
+    "CONFIRMED": "Confirmed",
+    "EXPIRED": "Expired",
+    "FAILED": "Failed",
+    "EXPIRED_PAYMENT_CONFLICT": "Payment Conflict",
+    "PENDING": "Pending Review",
+    "APPROVED": "Approved",
+    "SUSPENDED": "Suspended"
+  },
+  "common": {
+    "loading": "Loading...",
+    "retry": "Retry",
+    "continue": "Continue",
+    "printTicket": "Print / Save PDF"
+  }
+}
