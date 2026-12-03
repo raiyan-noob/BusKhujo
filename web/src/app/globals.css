@@ -1,0 +1,14 @@
+@import "tailwindcss";
+
+:root {
+  --bg-canvas: #f8fafc;
+  --bg-surface: #ffffff;
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --brand-primary: #047857;
+}
+
+body {
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+}
