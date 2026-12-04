@@ -4,24 +4,7 @@ import cors from "cors";
 import helmet from "helmet";
 import { TIMEZONE } from "./config/constants.js";
 import { createErrorHandler, notFoundHandler } from "./middlewares/errorHandler.js";
-
-function formatDhakaTimestamp(date) {
-  // Format instant explicitly in Asia/Dhaka (UTC+06:00) regardless of host OS timezone
-  const parts = new Intl.DateTimeFormat("en-CA", {
-    timeZone: TIMEZONE,
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit",
-    second: "2-digit",
-    hour12: false,
-  }).formatToParts(date);
-
-  const map = Object.fromEntries(parts.map((p) => [p.type, p.value]));
-  const hour = map.hour === "24" ? "00" : map.hour;
-  return `${map.year}-${map.month}-${map.day}T${hour}:${map.minute}:${map.second}+06:00`;
-}
+import { formatDhakaIso } from "./utils/dhakaTime.js";
 
 /**
  * Creates and configures the Express application.
@@ -82,7 +65,7 @@ export function createApp({ env, dbHealthCheck = null }) {
         environment: env.appEnv,
         timezone: TIMEZONE,
         serverTimeUtc: now.toISOString(),
-        serverTimeDhaka: formatDhakaTimestamp(now),
+        serverTimeDhaka: formatDhakaIso(now),
         database: dbStatus,
       });
     } catch (err) {
