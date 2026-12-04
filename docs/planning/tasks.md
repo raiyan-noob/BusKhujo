@@ -8,7 +8,7 @@
 ## Progress Tracker
 - [x] `TASK-001` — Initialize Git Repository & Root Baseline *(Completed: commit `200c75a`)*
 - [x] `TASK-002` — Scaffold `server/` Express ESM Core & Config *(Completed: zero-Zod core + base `web/` folder initialized)*
-- [ ] `TASK-003` — Implement MongoDB Client, Migration Runner & BD Seeders
+- [x] `TASK-003` — Implement MongoDB Client, Migration Runner & BD Seeders *(Completed: `2026-12-05`)*
 - [x] `TASK-004` — Implement Bangladesh Domain & Security Utilities *(Completed: `2026-12-05`)*
 - [ ] `TASK-005` — Configure BetterAuth + RBAC Middlewares
 - [x] `TASK-006` — Scaffold `web/` Next.js App, Proxy, Design System & EN/BN i18n *(Completed: `2026-12-03`)*
@@ -57,7 +57,8 @@
 - **Acceptance Criteria:** Server starts cleanly; missing `BETTER_AUTH_SECRET` fails fast; `/api/v1/health` returns `{ ok: true, timezone: "Asia/Dhaka" }`.
 - **Testing Requirements:** Unit/API tests for `env.js` fail-closed guards (`TC-046`), `errorHandler` sanitization, and `/api/v1/health`.
 
-### `TASK-003` — Implement MongoDB Client, Migration Runner & BD Seeders
+### ✅ `TASK-003` — Implement MongoDB Client, Migration Runner & BD Seeders
+- **Status:** ✅ Done (`2026-12-05`)
 - **Priority / Milestone:** `P0` / `M1`
 - **Description:** Implement globally cached `MongoClient` + `withTransaction` retry helper (`src/db/client.js`), idempotent migration runner (`001_core_indexes_and_validators.js` creating all unique/partial-unique/query indexes and `$jsonSchema` validators from `DATA_DICTIONARY.md`), plus `seedLocations.js` (BD hubs EN/BN) and `seedAdmin.js`.
 - **Dependencies:** `TASK-002`
