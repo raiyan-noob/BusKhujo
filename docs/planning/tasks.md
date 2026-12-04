@@ -9,7 +9,7 @@
 - [x] `TASK-001` — Initialize Git Repository & Root Baseline *(Completed: commit `200c75a`)*
 - [x] `TASK-002` — Scaffold `server/` Express ESM Core & Config *(Completed: zero-Zod core + base `web/` folder initialized)*
 - [ ] `TASK-003` — Implement MongoDB Client, Migration Runner & BD Seeders
-- [ ] `TASK-004` — Implement Bangladesh Domain & Security Utilities
+- [x] `TASK-004` — Implement Bangladesh Domain & Security Utilities *(Completed: `2026-12-05`)*
 - [ ] `TASK-005` — Configure BetterAuth + RBAC Middlewares
 - [x] `TASK-006` — Scaffold `web/` Next.js App, Proxy, Design System & EN/BN i18n *(Completed: `2026-12-03`)*
 - [ ] `TASK-007` — Build Frontend Auth Pages & Operator Application Flow
@@ -65,7 +65,8 @@
 - **Acceptance Criteria:** Running migrations twice is idempotent; partial unique indexes (`isActiveSeatClaim: true`, `pnrCode`, `PAID/PAID_CONFLICT`) exist; BD hubs seeded with `nameEn`/`nameBn`.
 - **Testing Requirements:** Integration test on `MongoMemoryReplSet` verifying index creation, `$jsonSchema` rejection on bad data, and idempotent re-runs.
 
-### `TASK-004` — Implement Bangladesh Domain & Security Utilities
+### ✅ `TASK-004` — Implement Bangladesh Domain & Security Utilities
+- **Status:** ✅ Done (`2026-12-05`)
 - **Priority / Milestone:** `P0` / `M1`
 - **Description:** Implement `utils/phone.js` (`+8801[3-9]XXXXXXXX` validation/normalizer), `utils/dhakaTime.js` (`Asia/Dhaka` date-window & cutoff math), `utils/pnr.js`, `utils/audit.js` (`audit_logs` writer), and `middlewares/validate.js` (strict allowlisted plain-JS parser stripping NoSQL operators).
 - **Dependencies:** `TASK-002`
