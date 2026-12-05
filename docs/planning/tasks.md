@@ -12,7 +12,7 @@
 - [x] `TASK-004` — Implement Bangladesh Domain & Security Utilities *(Completed: `2026-12-05`)*
 - [x] `TASK-005` — Configure BetterAuth + RBAC Middlewares *(Completed: `2026-12-06`)*
 - [x] `TASK-006` — Scaffold `web/` Next.js App, Proxy, Design System & EN/BN i18n *(Completed: `2026-12-03`)*
-- [ ] `TASK-007` — Build Frontend Auth Pages & Operator Application Flow
+- [x] `TASK-007` — Build Frontend Auth Pages & Operator Application Flow *(Completed: `2026-12-06`)*
 - [ ] `TASK-008` — Backend Locations & Operator Onboarding/Approval APIs
 - [ ] `TASK-009` — Backend Operator Fleet, Layouts, Routes & Stops APIs
 - [ ] `TASK-010` — Backend Trip Scheduling & Pre-Seeded Per-Trip Seat Inventory
@@ -93,7 +93,8 @@
 - **Acceptance Criteria:** `npm run build` succeeds; toggling `EN | বাং` updates UI labels and BDT numerals; zero secrets in `web/`.
 - **Testing Requirements:** Pass `TC-005`, `TC-007` + component tests for `BdPhoneInput` & `LocaleSwitcher`.
 
-### `TASK-007` — Build Frontend Auth Pages & Operator Application Flow
+### ✅ `TASK-007` — Build Frontend Auth Pages & Operator Application Flow
+- **Status:** ✅ Done (`2026-12-06`)
 - **Priority / Milestone:** `P0` / `M1`
 - **Description:** Implement `/auth/login` (with open-redirect-safe `?redirect=` handling), `/auth/register` (with `BdPhoneInput`), and `/auth/apply-operator` UI wired to `POST /api/v1/operators/apply` (see `TASK-008`).
 - **Dependencies:** `TASK-005`, `TASK-006`
