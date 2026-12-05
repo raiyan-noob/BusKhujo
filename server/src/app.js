@@ -2,17 +2,33 @@ import crypto from "node:crypto";
 import express from "express";
 import cors from "cors";
 import helmet from "helmet";
+import rateLimit from "express-rate-limit";
+import { toNodeHandler } from "better-auth/node";
 import { TIMEZONE } from "./config/constants.js";
 import { createErrorHandler, notFoundHandler } from "./middlewares/errorHandler.js";
+import { createAuthMiddlewares } from "./middlewares/auth.js";
+import { createProfileRouter } from "./modules/users/profile.routes.js";
 import { formatDhakaIso } from "./utils/dhakaTime.js";
 
 /**
  * Creates and configures the Express application.
- * BetterAuth routes (TASK-005) will be mounted before express.json().
+ * BetterAuth routes are mounted BEFORE express.json() so raw request streams are preserved.
  *
- * @param {{ env: ReturnType<import('./config/env.js').loadEnv>, dbHealthCheck?: () => Promise<boolean> }} options
+ * @param {{
+ *   env: ReturnType<import('./config/env.js').loadEnv>,
+ *   dbHealthCheck?: () => Promise<boolean>,
+ *   auth?: ReturnType<import('./auth/betterAuth.js').createAuth>,
+ *   db?: import('mongodb').Db,
+ *   configureRoutes?: (app: import('express').Express, ctx: { authMiddlewares: ReturnType<typeof createAuthMiddlewares> | null }) => void
+ * }} options
  */
-export function createApp({ env, dbHealthCheck = null }) {
+export function createApp({
+  env,
+  dbHealthCheck = null,
+  auth = null,
+  db = null,
+  configureRoutes = null,
+}) {
   const app = express();
 
   app.set("trust proxy", env.trustProxy);
@@ -36,7 +52,6 @@ export function createApp({ env, dbHealthCheck = null }) {
   app.use(
     cors({
       origin(origin, callback) {
-        // Allow server-to-server/same-origin requests without Origin header or exact allowlisted origins
         if (!origin || allowedOriginSet.has(origin)) {
           return callback(null, true);
         }
@@ -46,7 +61,16 @@ export function createApp({ env, dbHealthCheck = null }) {
     })
   );
 
-  // NOTE (TASK-005): BetterAuth handler (`app.all("/api/auth/*splat", ...)`) must mount BEFORE express.json().
+  // Mount BetterAuth BEFORE express.json()
+  if (auth) {
+    const authLimiter = rateLimit({
+      windowMs: 15 * 60 * 1000,
+      max: env.nodeEnv === "test" ? 1000 : 60,
+      standardHeaders: "draft-7",
+      legacyHeaders: false,
+    });
+    app.all("/api/auth/*splat", authLimiter, toNodeHandler(auth));
+  }
 
   app.use(express.json({ limit: "100kb" }));
 
@@ -72,6 +96,17 @@ export function createApp({ env, dbHealthCheck = null }) {
       next(err);
     }
   });
+
+  let authMiddlewares = null;
+  if (auth && db) {
+    authMiddlewares = createAuthMiddlewares({ auth, db });
+    app.locals.authMiddlewares = authMiddlewares;
+    app.use("/api/v1/users", createProfileRouter({ db, requireAuth: authMiddlewares.requireAuth }));
+  }
+
+  if (typeof configureRoutes === "function") {
+    configureRoutes(app, { authMiddlewares });
+  }
 
   app.use(notFoundHandler);
   app.use(createErrorHandler(env));

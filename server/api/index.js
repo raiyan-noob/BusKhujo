@@ -1,22 +1,32 @@
 import "dotenv/config";
 import { loadEnv } from "../src/config/env.js";
 import { createApp } from "../src/app.js";
-import { pingDatabase } from "../src/db/client.js";
+import { connectToDatabase, pingDatabase } from "../src/db/client.js";
+import { createAuth } from "../src/auth/betterAuth.js";
 
-let cachedApp = null;
+let cachedAppPromise = null;
 
-function getApp() {
-  if (!cachedApp) {
-    const env = loadEnv();
-    cachedApp = createApp({
-      env,
-      dbHealthCheck: () => pingDatabase(env.mongodbUri),
+async function getApp() {
+  if (!cachedAppPromise) {
+    cachedAppPromise = (async () => {
+      const env = loadEnv();
+      const { db } = await connectToDatabase(env.mongodbUri);
+      const auth = createAuth({ db, env });
+      return createApp({
+        env,
+        db,
+        auth,
+        dbHealthCheck: () => pingDatabase(env.mongodbUri),
+      });
+    })().catch((err) => {
+      cachedAppPromise = null;
+      throw err;
     });
   }
-  return cachedApp;
+  return cachedAppPromise;
 }
 
-export default function handler(req, res) {
-  const app = getApp();
+export default async function handler(req, res) {
+  const app = await getApp();
   return app(req, res);
 }
