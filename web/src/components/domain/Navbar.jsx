@@ -2,24 +2,35 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Bus, Menu } from "lucide-react";
+import { Bus, LogOut, Menu, User } from "lucide-react";
 import { useLocale } from "@/i18n/LocaleProvider";
+import { useAuth } from "@/components/domain/AuthProvider";
 import { LocaleSwitcher } from "@/components/domain/LocaleSwitcher";
 import { Button } from "@/components/ui/button";
 import { Sheet } from "@/components/ui/sheet";
 
 /**
- * Responsive mobile-first navigation header with bilingual switcher and slide-over drawer.
+ * Responsive mobile-first navigation header with bilingual switcher, auth state, and drawer.
  */
 export function Navbar() {
   const { t } = useLocale();
+  const { user, signOut } = useAuth();
   const [drawerOpen, setDrawerOpen] = useState(false);
 
   const navLinks = [
     { href: "/", label: t("nav.searchBuses") },
     { href: "/dashboard", label: t("nav.myBookings") },
-    { href: "/auth/apply-operator", label: t("nav.forOperators") },
+    ...(user?.role === "OPERATOR"
+      ? [{ href: "/operator", label: t("auth.operatorPortal") }]
+      : user?.role === "ADMIN"
+        ? [{ href: "/admin", label: t("auth.adminPortal") }]
+        : [{ href: "/auth/apply-operator", label: t("nav.forOperators") }]),
   ];
+
+  async function handleSignOut() {
+    await signOut();
+    setDrawerOpen(false);
+  }
 
   return (
     <header className="sticky top-0 z-40 border-b border-[var(--border-subtle)] bg-white/95 backdrop-blur-xs print:hidden">
@@ -55,16 +66,30 @@ export function Navbar() {
 
         <div className="flex items-center gap-2">
           <LocaleSwitcher />
-          <div className="hidden items-center gap-2 sm:flex">
-            <Link href="/auth/login">
-              <Button variant="ghost" size="sm">
-                {t("nav.signIn")}
+          {user ? (
+            <div className="hidden items-center gap-2 sm:flex">
+              <Link href="/dashboard">
+                <Button variant="outline" size="sm">
+                  <User className="h-4 w-4" />
+                  <span className="max-w-28 truncate">{user.name || user.email}</span>
+                </Button>
+              </Link>
+              <Button variant="ghost" size="sm" onClick={handleSignOut} aria-label={t("auth.signOut")}>
+                <LogOut className="h-4 w-4" />
               </Button>
-            </Link>
-            <Link href="/auth/register">
-              <Button size="sm">{t("nav.register")}</Button>
-            </Link>
-          </div>
+            </div>
+          ) : (
+            <div className="hidden items-center gap-2 sm:flex">
+              <Link href="/auth/login">
+                <Button variant="ghost" size="sm">
+                  {t("nav.signIn")}
+                </Button>
+              </Link>
+              <Link href="/auth/register">
+                <Button size="sm">{t("nav.register")}</Button>
+              </Link>
+            </div>
+          )}
         </div>
       </div>
 
@@ -86,14 +111,28 @@ export function Navbar() {
             </Link>
           ))}
           <hr className="my-3 border-[var(--border-subtle)]" />
-          <Link href="/auth/login" onClick={() => setDrawerOpen(false)}>
-            <Button variant="outline" className="w-full justify-center">
-              {t("nav.signIn")}
-            </Button>
-          </Link>
-          <Link href="/auth/register" onClick={() => setDrawerOpen(false)} className="mt-2">
-            <Button className="w-full justify-center">{t("nav.register")}</Button>
-          </Link>
+          {user ? (
+            <>
+              <p className="px-3 py-1 text-xs font-medium text-[var(--text-secondary)]">
+                {user.name || user.email}
+              </p>
+              <Button variant="outline" className="mt-1 w-full justify-center" onClick={handleSignOut}>
+                <LogOut className="h-4 w-4" />
+                {t("auth.signOut")}
+              </Button>
+            </>
+          ) : (
+            <>
+              <Link href="/auth/login" onClick={() => setDrawerOpen(false)}>
+                <Button variant="outline" className="w-full justify-center">
+                  {t("nav.signIn")}
+                </Button>
+              </Link>
+              <Link href="/auth/register" onClick={() => setDrawerOpen(false)} className="mt-2">
+                <Button className="w-full justify-center">{t("nav.register")}</Button>
+              </Link>
+            </>
+          )}
         </nav>
       </Sheet>
     </header>

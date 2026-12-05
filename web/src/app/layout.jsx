@@ -1,5 +1,6 @@
 import { Inter, JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import { LocaleProvider } from "@/i18n/LocaleProvider";
+import { AuthProvider } from "@/components/domain/AuthProvider";
 import "./globals.css";
 
 const plusJakarta = Plus_Jakarta_Sans({
@@ -43,7 +44,9 @@ export default function RootLayout({ children }) {
         />
       </head>
       <body className="min-h-screen antialiased">
-        <LocaleProvider initialLocale={defaultLocale}>{children}</LocaleProvider>
+        <LocaleProvider initialLocale={defaultLocale}>
+          <AuthProvider>{children}</AuthProvider>
+        </LocaleProvider>
       </body>
     </html>
   );
