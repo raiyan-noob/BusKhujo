@@ -10,7 +10,7 @@
 - [x] `TASK-002` — Scaffold `server/` Express ESM Core & Config *(Completed: zero-Zod core + base `web/` folder initialized)*
 - [x] `TASK-003` — Implement MongoDB Client, Migration Runner & BD Seeders *(Completed: `2026-12-05`)*
 - [x] `TASK-004` — Implement Bangladesh Domain & Security Utilities *(Completed: `2026-12-05`)*
-- [ ] `TASK-005` — Configure BetterAuth + RBAC Middlewares
+- [x] `TASK-005` — Configure BetterAuth + RBAC Middlewares *(Completed: `2026-12-06`)*
 - [x] `TASK-006` — Scaffold `web/` Next.js App, Proxy, Design System & EN/BN i18n *(Completed: `2026-12-03`)*
 - [ ] `TASK-007` — Build Frontend Auth Pages & Operator Application Flow
 - [ ] `TASK-008` — Backend Locations & Operator Onboarding/Approval APIs
@@ -75,7 +75,8 @@
 - **Acceptance Criteria:** All date calculations produce identical UTC outputs regardless of `process.env.TZ`; invalid BD prefixes (`011`, `012`) rejected.
 - **Testing Requirements:** Pass `TC-001`, `TC-002`, `TC-003`, `TC-004`, `TC-006`, `TC-008`, `TC-043`.
 
-### `TASK-005` — Configure BetterAuth + RBAC Middlewares
+### ✅ `TASK-005` — Configure BetterAuth + RBAC Middlewares
+- **Status:** ✅ Done (`2026-12-06`)
 - **Priority / Milestone:** `P0` / `M1`
 - **Description:** Configure BetterAuth with shared `mongodbAdapter(db)`, `additionalFields` (`phone`, `role` with `input: false`, `preferredLocale`, `status`), mount `toNodeHandler(auth)` **before** `express.json()`, and build `requireAuth`, `requireRole`, and `requireApprovedOperator` middlewares + user profile endpoint.
 - **Dependencies:** `TASK-003`, `TASK-004`
