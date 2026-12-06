@@ -15,9 +15,9 @@
 - [x] `TASK-007` — Build Frontend Auth Pages & Operator Application Flow *(Completed: `2026-12-06`)*
 - [x] `TASK-008` — Backend Locations & Operator Onboarding/Approval APIs *(Completed: `2026-12-07`)*
 - [x] `TASK-009` — Backend Operator Fleet, Layouts, Routes & Stops APIs *(Completed: `2026-12-07`)*
-- [ ] `TASK-010` — Backend Trip Scheduling & Pre-Seeded Per-Trip Seat Inventory
-- [ ] `TASK-011` — Frontend Admin Onboarding Portal (`/admin/operators`, `/admin/locations`)
-- [ ] `TASK-012` — Frontend Operator Supply Portal (`/operator/fleet`, `/routes`, `/trips`)
+- [x] `TASK-010` — Backend Trip Scheduling & Pre-Seeded Per-Trip Seat Inventory *(Completed: `2026-12-07`)*
+- [x] `TASK-011` — Frontend Admin Onboarding Portal (`/admin/operators`, `/admin/locations`) *(Completed: `2026-12-07`)*
+- [x] `TASK-012` — Frontend Operator Supply Portal (`/operator/fleet`, `/routes`, `/trips`) *(Completed: `2026-12-07`)*
 - [ ] `TASK-013` — Backend Public Trip Search, Filter, Sort & Live Seat Map API
 - [ ] `TASK-014` — Backend Atomic `HOLD_SEATS` Transaction & `My Bookings` APIs
 - [ ] `TASK-015` — Backend `PaymentProvider` Abstraction, Sandbox & Idempotent `CONFIRM_PAYMENT`
@@ -124,7 +124,8 @@
 - **Acceptance Criteria:** Operator A cannot read/mutate Operator B resources; `originLocationId === destinationLocationId` rejected; `stopOrder` unique per route.
 - **Testing Requirements:** Pass `TC-016`, `TC-017`, `TC-018` (`Supertest`).
 
-### `TASK-010` — Backend Trip Scheduling & Pre-Seeded Per-Trip Seat Inventory
+### ✅ `TASK-010` — Backend Trip Scheduling & Pre-Seeded Per-Trip Seat Inventory
+- **Status:** ✅ Done (`2026-12-07`)
 - **Priority / Milestone:** `P0` / `M2`
 - **Description:** Implement `POST /api/v1/operator/trips` and trip list/cancel endpoints inside `session.withTransaction`: copies immutable `seatLayoutSnapshot`, bulk-inserts `trip_seat_inventory` rows (`AVAILABLE`), validates `arrivalAt > departureAt` in `Asia/Dhaka`, and writes `audit_logs`.
 - **Dependencies:** `TASK-009`
@@ -132,7 +133,8 @@
 - **Acceptance Criteria:** Creating a 36-seat trip creates 36 isolated `trip_seat_inventory` docs; editing coach template later does not alter existing trip; same bus on two trips keeps independent seat states.
 - **Testing Requirements:** Pass `TC-019`, `TC-020`, `TC-041`.
 
-### `TASK-011` — Frontend Admin Onboarding Portal (`/admin/operators`, `/admin/locations`)
+### ✅ `TASK-011` — Frontend Admin Onboarding Portal (`/admin/operators`, `/admin/locations`)
+- **Status:** ✅ Done (`2026-12-07`)
 - **Priority / Milestone:** `P0` / `M2`
 - **Description:** Build Admin layout/sidebar, Operator verification queue (`Pending`/`Approved`/`Suspended` tabs + Approve/Suspend + Direct Create Operator modal), and Bangladesh Hub Catalog manager (`/admin/locations`).
 - **Dependencies:** `TASK-006`, `TASK-008`
@@ -140,7 +142,8 @@
 - **Acceptance Criteria:** Admin can approve a `PENDING` operator or create one directly; new locations appear immediately in search dropdowns.
 - **Testing Requirements:** Playwright E2E onboarding test + responsive check.
 
-### `TASK-012` — Frontend Operator Supply Portal (`/operator/fleet`, `/routes`, `/trips`)
+### ✅ `TASK-012` — Frontend Operator Supply Portal (`/operator/fleet`, `/routes`, `/trips`)
+- **Status:** ✅ Done (`2026-12-07`)
 - **Priority / Milestone:** `P0` / `M2`
 - **Description:** Build Operator shell (with `PENDING` / `SUSPENDED` status gate banner), Fleet & Seat Layout Builder (`2x2`, `2x1`, `SLEEPER_2x1` live preview), Route & Ordered Stop Builder, and Trip Scheduler (`Asia/Dhaka` inputs, base BDT fare, configurable `bookingCutoffMinutes`).
 - **Dependencies:** `TASK-006`, `TASK-009`, `TASK-010`
