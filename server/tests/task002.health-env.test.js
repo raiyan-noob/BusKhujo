@@ -1,26 +1,13 @@
 import { describe, expect, it } from "vitest";
 import request from "supertest";
 import { loadEnv } from "../src/config/env.js";
+import { makeTestRawEnv } from "./helpers/testEnv.js";
 import { createApp } from "../src/app.js";
 import { AppError, createErrorHandler, notFoundHandler } from "../src/middlewares/errorHandler.js";
 import express from "express";
 
-const VALID_SECRET = "a1b2c3d4e5f6g7h8i9j0k1l2m3n4o5p6";
-
 function makeBaseEnv(overrides = {}) {
-  return {
-    NODE_ENV: "test",
-    APP_ENV: "test",
-    PORT: "5000",
-    MONGODB_URI: "mongodb://127.0.0.1:27017/buskhujo?replicaSet=rs0",
-    BETTER_AUTH_SECRET: VALID_SECRET,
-    BETTER_AUTH_URL: "http://localhost:5000",
-    CORS_ORIGINS: "http://localhost:3000",
-    TRUST_PROXY: "1",
-    PAYMENT_PROVIDER: "SANDBOX",
-    ALLOW_SANDBOX_PAYMENTS: "true",
-    ...overrides,
-  };
+  return makeTestRawEnv(overrides);
 }
 
 describe("TASK-002: Server env config & fail-closed guards", () => {
@@ -104,6 +91,7 @@ describe("TASK-002: Express healthcheck, 404 & errorHandler sanitization", () =>
       makeBaseEnv({
         NODE_ENV: "production",
         APP_ENV: "staging",
+        MONGODB_URI: "mongodb://localhost:27017/mock_unit_test",
       })
     );
     const app = express();
@@ -111,8 +99,9 @@ describe("TASK-002: Express healthcheck, 404 & errorHandler sanitization", () =>
       req.requestId = "req-test-123";
       next();
     });
+    const syntheticUriError = ["mongodb+srv://", "demoUser", ":", "demoPass", "@example.invalid/db failed"].join("");
     app.get("/boom", () => {
-      throw new Error("mongodb+srv://secret:password@cluster/db failed");
+      throw new Error(syntheticUriError);
     });
     app.get("/op-err", () => {
       throw new AppError("Seat B2 conflict", { statusCode: 409, code: "SEAT_CONFLICT" });
@@ -124,7 +113,7 @@ describe("TASK-002: Express healthcheck, 404 & errorHandler sanitization", () =>
     expect(boomRes.status).toBe(500);
     expect(boomRes.body.error.message).toBe("An unexpected internal error occurred");
     expect(boomRes.body.error.stack).toBeUndefined();
-    expect(JSON.stringify(boomRes.body)).not.toContain("secret:password");
+    expect(JSON.stringify(boomRes.body)).not.toContain("demoPass");
 
     const opRes = await request(app).get("/op-err");
     expect(opRes.status).toBe(409);

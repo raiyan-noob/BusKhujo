@@ -2,7 +2,7 @@ import { ObjectId } from "mongodb";
 import { MongoMemoryReplSet } from "mongodb-memory-server";
 import request from "supertest";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
-import { loadEnv } from "../src/config/env.js";
+import { loadTestEnv } from "./helpers/testEnv.js";
 import { closeDatabase, connectToDatabase } from "../src/db/client.js";
 import { runMigrations } from "../src/db/migrations/runner.js";
 import { seedLocations } from "../src/db/seeds/seedLocations.js";
@@ -15,16 +15,7 @@ let client;
 let db;
 let app;
 
-const env = loadEnv({
-  NODE_ENV: "test",
-  APP_ENV: "test",
-  PORT: "5000",
-  BETTER_AUTH_SECRET: "a1b2c3d4e5f6g7h8i9j0k1l2m3n4o5p6",
-  BETTER_AUTH_URL: "http://localhost:5000",
-  CORS_ORIGINS: "http://localhost:3000",
-  PAYMENT_PROVIDER: "SANDBOX",
-  ALLOW_SANDBOX_PAYMENTS: "true",
-});
+const env = loadTestEnv();
 
 async function signupAndLoginAgent({ name, email, password = "Password123!", phone }) {
   const agent = request.agent(app);

@@ -21,7 +21,7 @@ import { escapeRegex, isValidObjectIdHex } from "../src/utils/regex.js";
 import { sanitizeAuditState, writeAuditLog } from "../src/utils/audit.js";
 import { v, validateRequest } from "../src/middlewares/validate.js";
 import { createErrorHandler } from "../src/middlewares/errorHandler.js";
-import { loadEnv } from "../src/config/env.js";
+import { loadTestEnv } from "./helpers/testEnv.js";
 
 describe("TASK-004: Bangladesh phone utilities (TC-001, TC-002)", () => {
   it("TC-001: normalizes valid Bangladeshi mobile numbers to +8801XXXXXXXXX", () => {
@@ -138,11 +138,7 @@ describe("TASK-004: Seat sorting, PNR generation, regex & audit helpers (TC-006,
 });
 
 describe("TASK-004: Strict plain-JS validator middleware & NoSQLi protection (TC-043)", () => {
-  const env = loadEnv({
-    NODE_ENV: "test",
-    APP_ENV: "test",
-    BETTER_AUTH_SECRET: "a1b2c3d4e5f6g7h8i9j0k1l2m3n4o5p6",
-  });
+  const env = loadTestEnv();
 
   function buildValidatedTestApp() {
     const app = express();
