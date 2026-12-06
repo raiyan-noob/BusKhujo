@@ -14,7 +14,7 @@
 - [x] `TASK-006` — Scaffold `web/` Next.js App, Proxy, Design System & EN/BN i18n *(Completed: `2026-12-03`)*
 - [x] `TASK-007` — Build Frontend Auth Pages & Operator Application Flow *(Completed: `2026-12-06`)*
 - [x] `TASK-008` — Backend Locations & Operator Onboarding/Approval APIs *(Completed: `2026-12-07`)*
-- [ ] `TASK-009` — Backend Operator Fleet, Layouts, Routes & Stops APIs
+- [x] `TASK-009` — Backend Operator Fleet, Layouts, Routes & Stops APIs *(Completed: `2026-12-07`)*
 - [ ] `TASK-010` — Backend Trip Scheduling & Pre-Seeded Per-Trip Seat Inventory
 - [ ] `TASK-011` — Frontend Admin Onboarding Portal (`/admin/operators`, `/admin/locations`)
 - [ ] `TASK-012` — Frontend Operator Supply Portal (`/operator/fleet`, `/routes`, `/trips`)
@@ -115,7 +115,8 @@
 - **Acceptance Criteria:** `PENDING` operators blocked (`403`) from supply routes; Admin approval atomically sets `APPROVED` + `role: "OPERATOR"` + audit entry.
 - **Testing Requirements:** Pass `TC-012`, `TC-013`, `TC-014`, `TC-015`.
 
-### `TASK-009` — Backend Operator Fleet, Layouts, Routes & Stops APIs
+### ✅ `TASK-009` — Backend Operator Fleet, Layouts, Routes & Stops APIs
+- **Status:** ✅ Done (`2026-12-07`)
 - **Priority / Milestone:** `P0` / `M2`
 - **Description:** Implement `modules/fleet/` (`bus_seat_layouts` builder/presets `2x2`, `2x1`, `SLEEPER_2x1` + `buses` CRUD) and `modules/routes/` (`routes` with distinct hubs + ordered `route_stops` CRUD), strictly scoped by `req.operator._id`.
 - **Dependencies:** `TASK-008`
