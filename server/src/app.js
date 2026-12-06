@@ -8,6 +8,14 @@ import { TIMEZONE } from "./config/constants.js";
 import { createErrorHandler, notFoundHandler } from "./middlewares/errorHandler.js";
 import { createAuthMiddlewares } from "./middlewares/auth.js";
 import { createProfileRouter } from "./modules/users/profile.routes.js";
+import {
+  createAdminLocationsRouter,
+  createPublicLocationsRouter,
+} from "./modules/locations/locations.routes.js";
+import {
+  createAdminOperatorsRouter,
+  createOperatorsRouter,
+} from "./modules/operators/operators.routes.js";
 import { formatDhakaIso } from "./utils/dhakaTime.js";
 
 /**
@@ -19,6 +27,7 @@ import { formatDhakaIso } from "./utils/dhakaTime.js";
  *   dbHealthCheck?: () => Promise<boolean>,
  *   auth?: ReturnType<import('./auth/betterAuth.js').createAuth>,
  *   db?: import('mongodb').Db,
+ *   client?: import('mongodb').MongoClient,
  *   configureRoutes?: (app: import('express').Express, ctx: { authMiddlewares: ReturnType<typeof createAuthMiddlewares> | null }) => void
  * }} options
  */
@@ -27,6 +36,7 @@ export function createApp({
   dbHealthCheck = null,
   auth = null,
   db = null,
+  client = null,
   configureRoutes = null,
 }) {
   const app = express();
@@ -34,7 +44,6 @@ export function createApp({
   app.set("trust proxy", env.trustProxy);
   app.disable("x-powered-by");
 
-  // Assign correlation requestId for diagnostics and audit trails
   app.use((req, res, next) => {
     const incomingId = req.headers["x-request-id"];
     const requestId =
@@ -97,11 +106,37 @@ export function createApp({
     }
   });
 
+  if (db) {
+    app.use("/api/v1/locations", createPublicLocationsRouter({ db }));
+  }
+
   let authMiddlewares = null;
   if (auth && db) {
     authMiddlewares = createAuthMiddlewares({ auth, db });
     app.locals.authMiddlewares = authMiddlewares;
     app.use("/api/v1/users", createProfileRouter({ db, requireAuth: authMiddlewares.requireAuth }));
+    app.use(
+      "/api/v1/operators",
+      createOperatorsRouter({ db, requireAuth: authMiddlewares.requireAuth })
+    );
+    app.use(
+      "/api/v1/admin/locations",
+      createAdminLocationsRouter({
+        db,
+        requireAuth: authMiddlewares.requireAuth,
+        requireRole: authMiddlewares.requireRole,
+      })
+    );
+    app.use(
+      "/api/v1/admin/operators",
+      createAdminOperatorsRouter({
+        db,
+        client,
+        auth,
+        requireAuth: authMiddlewares.requireAuth,
+        requireRole: authMiddlewares.requireRole,
+      })
+    );
   }
 
   if (typeof configureRoutes === "function") {

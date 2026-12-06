@@ -6,13 +6,13 @@ import { createAuth } from "./auth/betterAuth.js";
 
 async function startServer() {
   const env = loadEnv();
-  const { db } = await connectToDatabase(env.mongodbUri);
+  const { client, db } = await connectToDatabase(env.mongodbUri);
   const auth = createAuth({ db, env });
 
   const app = createApp({
     env,
+    client,
     db,
-    auth,
     dbHealthCheck: () => pingDatabase(env.mongodbUri),
   });
 

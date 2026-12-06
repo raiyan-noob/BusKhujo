@@ -10,12 +10,12 @@ async function getApp() {
   if (!cachedAppPromise) {
     cachedAppPromise = (async () => {
       const env = loadEnv();
-      const { db } = await connectToDatabase(env.mongodbUri);
+      const { client, db } = await connectToDatabase(env.mongodbUri);
       const auth = createAuth({ db, env });
       return createApp({
         env,
+        client,
         db,
-        auth,
         dbHealthCheck: () => pingDatabase(env.mongodbUri),
       });
     })().catch((err) => {
