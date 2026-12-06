@@ -1,71 +1,71 @@
 "use client";
 
-import { useState } from "react";
+import Link from "next/link";
+import { ArrowRight, ShieldCheck, Ticket } from "lucide-react";
 import { AppShell } from "@/components/domain/AppShell";
-import { BdtPrice } from "@/components/domain/BdtPrice";
-import { DhakaDateTime } from "@/components/domain/DhakaDateTime";
-import { BdPhoneInput } from "@/components/domain/BdPhoneInput";
+import { RouteSearchForm } from "@/components/search/RouteSearchForm";
 import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { useLocale } from "@/i18n/LocaleProvider";
+import { getDhakaDateInput } from "@/lib/formatters";
+
+const POPULAR_ROUTES = [
+  { from: "dhaka", to: "coxs-bazar", labelEn: "Dhaka → Cox's Bazar", labelBn: "ঢাকা → কক্সবাজার" },
+  { from: "dhaka", to: "chattogram", labelEn: "Dhaka → Chattogram", labelBn: "ঢাকা → চট্টগ্রাম" },
+  { from: "dhaka", to: "sylhet", labelEn: "Dhaka → Sylhet", labelBn: "ঢাকা → সিলেট" },
+  { from: "dhaka", to: "rajshahi", labelEn: "Dhaka → Rajshahi", labelBn: "ঢাকা → রাজশাহী" },
+];
 
 export default function HomePage() {
-  const { t } = useLocale();
-  const [phoneInput, setPhoneInput] = useState("");
-  const [normalizedPhone, setNormalizedPhone] = useState(null);
+  const { locale, t } = useLocale();
+  const tomorrowDate = getDhakaDateInput(1);
 
   return (
     <AppShell>
-      <section className="mx-auto max-w-[1200px] px-4 py-10 sm:py-14">
-        <div className="mx-auto max-w-2xl text-center">
-          <Badge>{t("home.badge")}</Badge>
-          <h1 className="mt-4 text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-4xl">
-            {t("home.heroTitle")}
-          </h1>
-          <p className="mt-3 text-base text-[var(--text-secondary)]">{t("home.heroSubtitle")}</p>
-          <p className="mt-2 text-xs font-medium text-[var(--brand-primary)]">
-            {t("app.noExtraFee")}
-          </p>
-        </div>
+      <section className="bg-gradient-to-b from-emerald-50/70 to-[var(--bg-canvas)] px-4 py-10 sm:py-14">
+        <div className="mx-auto max-w-[1200px] space-y-8">
+          <div className="mx-auto max-w-2xl text-center">
+            <Badge>{t("home.badge")}</Badge>
+            <h1 className="mt-4 text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-4xl">
+              {t("home.heroTitle")}
+            </h1>
+            <p className="mt-3 text-base text-[var(--text-secondary)]">{t("home.heroSubtitle")}</p>
+            <div className="mt-3 flex flex-wrap items-center justify-center gap-3 text-xs font-medium text-[var(--brand-primary)]">
+              <span className="inline-flex items-center gap-1">
+                <ShieldCheck className="h-4 w-4" />
+                {t("app.noExtraFee")}
+              </span>
+              <span className="inline-flex items-center gap-1 text-[var(--text-secondary)]">
+                <Ticket className="h-4 w-4" />
+                {t("app.timezoneNote")}
+              </span>
+            </div>
+          </div>
 
-        <div className="mx-auto mt-8 grid max-w-3xl gap-4 md:grid-cols-2">
-          <Card>
-            <CardHeader>
-              <CardTitle>{t("home.previewTitle")}</CardTitle>
-              <CardDescription>{t("home.sampleRoute")}</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-3 text-sm">
-              <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-2">
-                <span className="text-[var(--text-secondary)]">{t("home.sampleDepartureLabel")}</span>
-                <DhakaDateTime value="2026-12-10T16:30:00.000Z" className="font-medium" />
-              </div>
-              <div className="flex items-center justify-between">
-                <span className="text-[var(--text-secondary)]">{t("home.sampleFareLabel")}</span>
-                <BdtPrice amount={1400} className="text-lg text-[var(--brand-primary)]" />
-              </div>
-            </CardContent>
-          </Card>
+          <RouteSearchForm />
 
-          <Card>
-            <CardHeader>
-              <CardTitle>{t("phone.label")}</CardTitle>
-              <CardDescription>{t("seatMap.maxSeatsNotice")}</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-2">
-              <BdPhoneInput
-                value={phoneInput}
-                onValueChange={({ raw, normalized }) => {
-                  setPhoneInput(raw);
-                  setNormalizedPhone(normalized);
-                }}
-              />
-              {normalizedPhone ? (
-                <p className="text-xs font-mono text-[var(--status-success)]">
-                  Normalized: {normalizedPhone}
-                </p>
-              ) : null}
-            </CardContent>
-          </Card>
+          <div className="space-y-3">
+            <h2 className="text-sm font-semibold uppercase tracking-wide text-[var(--text-secondary)]">
+              {t("passengerSearch.popularRoutesTitle")}
+            </h2>
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              {POPULAR_ROUTES.map((route) => (
+                <Link
+                  key={`${route.from}-${route.to}`}
+                  href={`/search?from=${route.from}&to=${route.to}&date=${tomorrowDate}`}
+                >
+                  <Card className="transition hover:border-[var(--brand-primary)] hover:shadow-sm">
+                    <CardContent className="flex items-center justify-between p-4">
+                      <span className="text-sm font-semibold text-[var(--text-primary)]">
+                        {locale === "bn" ? route.labelBn : route.labelEn}
+                      </span>
+                      <ArrowRight className="h-4 w-4 text-[var(--brand-primary)]" />
+                    </CardContent>
+                  </Card>
+                </Link>
+              ))}
+            </div>
+          </div>
         </div>
       </section>
     </AppShell>

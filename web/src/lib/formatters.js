@@ -87,3 +87,53 @@ export function formatDhakaDateTime(value, locale = "en") {
   if (!date) return "";
   return `${formatDhakaDate(date, locale)} • ${formatDhakaTime(date, locale)}`;
 }
+
+/**
+ * Returns `YYYY-MM-DD` for today + offsetDays strictly in Asia/Dhaka.
+ *
+ * @param {number} [offsetDays]
+ * @param {Date} [now]
+ * @returns {string}
+ */
+export function getDhakaDateInput(offsetDays = 0, now = new Date()) {
+  const target = new Date(now.getTime() + offsetDays * 24 * 60 * 60 * 1000);
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: TIMEZONE,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(target);
+  const map = Object.fromEntries(parts.map((p) => [p.type, p.value]));
+  return `${map.year}-${map.month}-${map.day}`;
+}
+
+/**
+ * Formats integer digits in the active locale (`en-BD` or `bn-BD`).
+ *
+ * @param {number} num
+ * @param {"en" | "bn"} [locale]
+ * @returns {string}
+ */
+export function formatLocaleNumber(num, locale = "en") {
+  const safe = Number.isFinite(num) ? Math.round(num) : 0;
+  return new Intl.NumberFormat(locale === "bn" ? "bn-BD" : "en-BD").format(safe);
+}
+
+/**
+ * Formats duration in minutes cleanly (e.g. `9h 30m` / `৯ঘ ৩০মি`).
+ *
+ * @param {number} minutes
+ * @param {"en" | "bn"} [locale]
+ * @returns {string}
+ */
+export function formatDuration(minutes, locale = "en") {
+  const total = Math.max(0, Math.round(Number(minutes) || 0));
+  const hrs = Math.floor(total / 60);
+  const mins = total % 60;
+  const hStr = formatLocaleNumber(hrs, locale);
+  const mStr = formatLocaleNumber(mins, locale);
+  if (locale === "bn") {
+    return hrs > 0 ? `${hStr}ঘ ${mStr}মি` : `${mStr}মি`;
+  }
+  return hrs > 0 ? `${hStr}h ${mStr}m` : `${mStr}m`;
+}
