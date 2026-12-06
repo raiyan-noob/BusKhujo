@@ -1,10 +1,10 @@
 # Dependencies
 node_modules/
 
-# Environment variables (keep example templates tracked)
+# Environment variables (ignore all .env* files)
 .env
 .env.*
-.env.example
+*.env
 
 # Next.js / Build outputs
 .next/
