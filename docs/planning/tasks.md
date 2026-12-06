@@ -13,7 +13,7 @@
 - [x] `TASK-005` — Configure BetterAuth + RBAC Middlewares *(Completed: `2026-12-06`)*
 - [x] `TASK-006` — Scaffold `web/` Next.js App, Proxy, Design System & EN/BN i18n *(Completed: `2026-12-03`)*
 - [x] `TASK-007` — Build Frontend Auth Pages & Operator Application Flow *(Completed: `2026-12-06`)*
-- [ ] `TASK-008` — Backend Locations & Operator Onboarding/Approval APIs
+- [x] `TASK-008` — Backend Locations & Operator Onboarding/Approval APIs *(Completed: `2026-12-07`)*
 - [ ] `TASK-009` — Backend Operator Fleet, Layouts, Routes & Stops APIs
 - [ ] `TASK-010` — Backend Trip Scheduling & Pre-Seeded Per-Trip Seat Inventory
 - [ ] `TASK-011` — Frontend Admin Onboarding Portal (`/admin/operators`, `/admin/locations`)
@@ -106,7 +106,8 @@
 
 ## Milestone M2: Admin Governance & Operator Inventory Supply (End-to-End Supply)
 
-### `TASK-008` — Backend Locations & Operator Onboarding/Approval APIs
+### ✅ `TASK-008` — Backend Locations & Operator Onboarding/Approval APIs
+- **Status:** ✅ Done (`2026-12-07`)
 - **Priority / Milestone:** `P0` / `M2`
 - **Description:** Build `modules/locations/` (public active list, Admin CRUD) and `modules/operators/` (passenger application -> `PENDING`, Admin approve/suspend with role promotion + session check + `audit_logs`, Admin direct create operator).
 - **Dependencies:** `TASK-005`
