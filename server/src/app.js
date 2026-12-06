@@ -19,6 +19,9 @@ import {
 import { createOperatorFleetRouter } from "./modules/fleet/fleet.routes.js";
 import { createOperatorRoutesRouter } from "./modules/routes/routes.routes.js";
 import { createOperatorTripsRouter } from "./modules/trips/operatorTrips.routes.js";
+import { createPublicTripsRouter } from "./modules/trips/publicTrips.routes.js";
+import { createBookingsRouter } from "./modules/bookings/bookings.routes.js";
+import { createPaymentsRouter } from "./modules/payments/payments.routes.js";
 import { formatDhakaIso } from "./utils/dhakaTime.js";
 
 /**
@@ -85,6 +88,8 @@ export function createApp({
   }
 
   app.use(express.json({ limit: "100kb" }));
+  // Parse application/x-www-form-urlencoded payloads used by SSLCommerz POST/IPN callbacks
+  app.use(express.urlencoded({ extended: false, limit: "100kb" }));
 
   app.get("/api/v1/health", async (_req, res, next) => {
     try {
@@ -111,6 +116,7 @@ export function createApp({
 
   if (db) {
     app.use("/api/v1/locations", createPublicLocationsRouter({ db }));
+    app.use("/api/v1/trips", createPublicTripsRouter({ db }));
   }
 
   let authMiddlewares = null;
@@ -164,6 +170,22 @@ export function createApp({
         client,
         requireAuth: authMiddlewares.requireAuth,
         requireApprovedOperator: authMiddlewares.requireApprovedOperator,
+      })
+    );
+    app.use(
+      "/api/v1/bookings",
+      createBookingsRouter({
+        db,
+        client,
+        env,
+        requireAuth: authMiddlewares.requireAuth,
+      })
+    );
+    app.use(
+      "/api/v1/payments",
+      createPaymentsRouter({
+        env,
+        requireAuth: authMiddlewares.requireAuth,
       })
     );
   }
