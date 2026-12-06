@@ -18,12 +18,12 @@
 - [x] `TASK-010` — Backend Trip Scheduling & Pre-Seeded Per-Trip Seat Inventory *(Completed: `2026-12-07`)*
 - [x] `TASK-011` — Frontend Admin Onboarding Portal (`/admin/operators`, `/admin/locations`) *(Completed: `2026-12-07`)*
 - [x] `TASK-012` — Frontend Operator Supply Portal (`/operator/fleet`, `/routes`, `/trips`) *(Completed: `2026-12-07`)*
-- [ ] `TASK-013` — Backend Public Trip Search, Filter, Sort & Live Seat Map API
-- [ ] `TASK-014` — Backend Atomic `HOLD_SEATS` Transaction & `My Bookings` APIs
-- [ ] `TASK-015` — Backend `PaymentProvider` Abstraction, Sandbox & Idempotent `CONFIRM_PAYMENT`
-- [ ] `TASK-016` — Frontend Search Home, Results, Filters & Sort (`/`, `/search`)
-- [ ] `TASK-017` — Frontend Trip Details, `SeatMapGrid` & Auth-Preserving Flow (`/trips/[tripId]`)
-- [ ] `TASK-018` — Frontend Checkout, Sandbox Pay, Digital E-Ticket & `My Bookings`
+- [x] `TASK-013` — Backend Public Trip Search, Filter, Sort & Live Seat Map API *(Completed: `2026-12-07`)*
+- [x] `TASK-014` — Backend Atomic `HOLD_SEATS` Transaction & `My Bookings` APIs *(Completed: `2026-12-07`)*
+- [ ] `TASK-015` — Backend `PaymentProvider` Abstraction, Sandbox & Idempotent `CONFIRM_PAYMENT` *(Scaffolded `2026-12-07` — awaiting manual SSLCommerz implementation)*
+- [x] `TASK-016` — Frontend Search Home, Results, Filters & Sort (`/`, `/search`) *(Completed: `2026-12-07`)*
+- [x] `TASK-017` — Frontend Trip Details, `SeatMapGrid` & Auth-Preserving Flow (`/trips/[tripId]`) *(Completed: `2026-12-07`)*
+- [x] `TASK-018` — Frontend Checkout, Pay UI, Digital E-Ticket & `My Bookings` *(Frontend completed `2026-12-07` — live pay redirect awaits manual SSLCommerz wiring)*
 - [ ] `TASK-019` — Backend & Frontend Operator Counter Seat Sync & Manifest
 - [ ] `TASK-020` — Backend & Frontend Operator Revenue Overview (`/operator/revenue`)
 - [ ] `TASK-021` — Backend & Frontend Admin Oversight, Conflict Queue, Users & Analytics
@@ -155,7 +155,8 @@
 
 ## Milestone M3: End-to-End Passenger Booking & Payment MVP
 
-### `TASK-013` — Backend Public Trip Search, Filter, Sort & Live Seat Map API
+### ✅ `TASK-013` — Backend Public Trip Search, Filter, Sort & Live Seat Map API
+- **Status:** ✅ Done (`2026-12-07`)
 - **Priority / Milestone:** `P0` / `M3`
 - **Description:** Implement `GET /api/v1/trips/search` (Origin, Destination, `Asia/Dhaka` 24h date window, `APPROVED` operator filter, cutoff filter, Coach/Operator/TimeWindow filters, deterministic sort, real-time available seat count accounting for lazy lock expiry) and `GET /api/v1/trips/:tripId` (sanitized DTO projection hiding all user/booking PII).
 - **Dependencies:** `TASK-010`
@@ -163,7 +164,8 @@
 - **Acceptance Criteria:** Past `Asia/Dhaka` dates rejected; cutoff-passed trips excluded; expired `LOCKED` seats counted as `AVAILABLE`; zero PII returned in public seat map.
 - **Testing Requirements:** Pass `TC-021`, `TC-022`, `TC-023`, `TC-044`.
 
-### `TASK-014` — Backend Atomic `HOLD_SEATS` Transaction & `My Bookings` APIs
+### ✅ `TASK-014` — Backend Atomic `HOLD_SEATS` Transaction & `My Bookings` APIs
+- **Status:** ✅ Done (`2026-12-07`)
 - **Priority / Milestone:** `P0` / `M3`
 - **Description:** Implement `POST /api/v1/bookings/hold` (`1..4` seats, sorted `seatCodes`, `withTransaction`, lazy lock reclamation updating stale `isActiveSeatClaim: false`, `BR-012` same-trip anti-hoarding, `OQ-006` global pending hold cap, server-computed BDT fare with `0` fee, 5-min `holdExpiresAt`, `tripSnapshot`) + `GET /api/v1/bookings/my` and `GET /api/v1/bookings/:id` (strict owner check).
 - **Dependencies:** `TASK-013`
@@ -171,15 +173,17 @@
 - **Acceptance Criteria:** Partial conflict rolls back cleanly (`409`); parallel requests for same seat yield exactly 1 winner; client-tampered prices ignored/rejected; non-owner `GET` returns `403`.
 - **Testing Requirements:** Pass `TC-025`, `TC-026`, `TC-027`, `TC-028`, `TC-029`, `TC-032`, `TC-033`, `TC-047`.
 
-### `TASK-015` — Backend `PaymentProvider` Abstraction, Sandbox & Idempotent `CONFIRM_PAYMENT`
+### 🚧 `TASK-015` — Backend `PaymentProvider` Abstraction & SSLCommerz Integration
+- **Status:** 🚧 Scaffolded (`2026-12-07` — stub files created in `server/src/modules/payments/` with `TODO(MANUAL-SSLCOMMERZ)` comments; awaiting manual SSLCommerz implementation)
 - **Priority / Milestone:** `P0` / `M3`
-- **Description:** Implement `PaymentProvider` interface + `SandboxPaymentProvider`, `POST /api/v1/payments/sandbox/complete` (with prod lockout check), transactional idempotent `CONFIRM_PAYMENT` (setting `BOOKED`, `CONFIRMED`, unique PNR, `PAID`, `notifications` IN_APP row, `audit_logs`), failure/cancel release, and `EXPIRED_PAYMENT_CONFLICT` -> `PAID_CONFLICT` + `PENDING` `refunds` audit handler.
+- **Description:** Payment gateway adapter contract, SSLCommerz provider stub, IPN/callback route stubs (`501 SSLCOMMERZ_NOT_IMPLEMENTED`), and confirmation transaction documentation ready for manual SSLCommerz wiring.
 - **Dependencies:** `TASK-014`
-- **Expected Deliverables:** `modules/payments/` provider interface, sandbox adapter, and confirmation transaction service.
-- **Acceptance Criteria:** Duplicate callbacks return same PNR idempotently; expired hold cannot confirm seats; late captured callback never overwrites reclaimed seat.
-- **Testing Requirements:** Pass `TC-031`, `TC-034`, `TC-035`, `TC-036`, `TC-037`, `TC-046`.
+- **Expected Deliverables:** `modules/payments/` scaffold (`paymentProvider.js`, `sslcommerz.provider.js`, `paymentConfirm.service.js`, `payments.routes.js`).
+- **Acceptance Criteria:** Routes return `501 SSLCOMMERZ_NOT_IMPLEMENTED` safely until manual SSLCommerz integration is completed.
+- **Testing Requirements:** Full confirmation/conflict tests (`TC-034`–`TC-037`, `TC-046`) to run once manual SSLCommerz wiring is completed.
 
-### `TASK-016` — Frontend Search Home, Results, Filters & Sort (`/`, `/search`)
+### ✅ `TASK-016` — Frontend Search Home, Results, Filters & Sort (`/`, `/search`)
+- **Status:** ✅ Done (`2026-12-07`)
 - **Priority / Milestone:** `P0` / `M3`
 - **Description:** Build mobile-first Homepage (`RouteSearchForm` with BD hub combobox, swap button, `Asia/Dhaka` date quick-picks, popular routes) and `/search` (bottom `Sheet` filters on mobile, left sidebar on desktop, `TripSummaryCard` list, empty/error states).
 - **Dependencies:** `TASK-006`, `TASK-013`
@@ -187,7 +191,8 @@
 - **Acceptance Criteria:** Bilingual `EN`/`BN` search works; zero horizontal overflow on `360px`; sold-out and empty-date states clear.
 - **Testing Requirements:** Component tests + Playwright search/filter/sort flow.
 
-### `TASK-017` — Frontend Trip Details, `SeatMapGrid` & Auth-Preserving Flow (`/trips/[tripId]`)
+### ✅ `TASK-017` — Frontend Trip Details, `SeatMapGrid` & Auth-Preserving Flow (`/trips/[tripId]`)
+- **Status:** ✅ Done (`2026-12-07`)
 - **Priority / Milestone:** `P0` / `M3`
 - **Description:** Build `SeatMapGrid` (right-hand-drive BD orientation, `2x2`/`2x1`/`Sleeper` Lower/Upper deck tabs, color+shape legend, 4-seat cap, sticky mobile bar), Stops & Policy tab, Passenger Info + Stop selector step (`POST /bookings/hold`), and auth redirect preserving `?seats=`.
 - **Dependencies:** `TASK-007`, `TASK-014`, `TASK-016`
@@ -195,13 +200,14 @@
 - **Acceptance Criteria:** 5th seat tap blocked; unauthenticated `Continue` returns after login with seats preserved; `409 SEAT_CONFLICT` refreshes grid highlighting taken seat.
 - **Testing Requirements:** Pass `TC-024`, `TC-025`, `TC-030`, `TC-051`.
 
-### `TASK-018` — Frontend Checkout, Sandbox Pay, Digital E-Ticket & `My Bookings`
+### ✅ `TASK-018` — Frontend Checkout, Pay UI, Digital E-Ticket & `My Bookings`
+- **Status:** ✅ Done (Frontend UI `2026-12-07`; SSLCommerz gateway execution deferred to manual `TASK-015` wiring)
 - **Priority / Milestone:** `P0` / `M3`
-- **Description:** Build `/checkout/[bookingId]` (`HoldCountdownBanner`, `BDT` 0-fee summary, explicit non-cancellable checkbox), `/checkout/[bookingId]/pay` (Sandbox simulator), `/tickets/[bookingId]` (`DigitalTicketCard` with `@media print` single-page layout + verification code), and `/dashboard` (`My Bookings` tabs + active hold resume + profile/locale).
+- **Description:** Build `/checkout/[bookingId]` (`HoldCountdownBanner`, `BDT` 0-fee summary, explicit non-cancellable checkbox), `/checkout/[bookingId]/pay` (frontend SSLCommerz gateway screen with `TODO(MANUAL-SSLCOMMERZ)` comments), `/tickets/[bookingId]` (`DigitalTicketCard` with `@media print` single-page layout + verification code), and `/dashboard` (`My Bookings` tabs + active hold resume + profile/locale).
 - **Dependencies:** `TASK-015`, `TASK-017`
-- **Expected Deliverables:** Checkout, Sandbox Pay, E-Ticket, and Passenger Dashboard pages.
-- **Acceptance Criteria:** Timer hitting `00:00` blocks payment and offers re-select; Sandbox Success redirects to printable E-Ticket; self-cancellation absent (`BR-006`).
-- **Testing Requirements:** Pass `TC-031`, `TC-034`, `TC-040`, `TC-050` + full End-to-End Passenger MVP Playwright suite.
+- **Expected Deliverables:** Checkout, Pay UI, E-Ticket, and Passenger Dashboard pages.
+- **Acceptance Criteria:** Timer hitting `00:00` blocks payment and offers re-select; printable E-Ticket layout works cleanly; self-cancellation absent (`BR-006`).
+- **Testing Requirements:** Pass `TC-031`, `TC-040`, `TC-050` component checks + Playwright E2E once `TASK-015` is wired.
 
 ---
 
