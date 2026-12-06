@@ -18,6 +18,7 @@ import {
 } from "./modules/operators/operators.routes.js";
 import { createOperatorFleetRouter } from "./modules/fleet/fleet.routes.js";
 import { createOperatorRoutesRouter } from "./modules/routes/routes.routes.js";
+import { createOperatorTripsRouter } from "./modules/trips/operatorTrips.routes.js";
 import { formatDhakaIso } from "./utils/dhakaTime.js";
 
 /**
@@ -150,6 +151,15 @@ export function createApp({
     app.use(
       "/api/v1/operator/routes",
       createOperatorRoutesRouter({
+        db,
+        client,
+        requireAuth: authMiddlewares.requireAuth,
+        requireApprovedOperator: authMiddlewares.requireApprovedOperator,
+      })
+    );
+    app.use(
+      "/api/v1/operator/trips",
+      createOperatorTripsRouter({
         db,
         client,
         requireAuth: authMiddlewares.requireAuth,

@@ -58,10 +58,10 @@ beforeAll(async () => {
     auth,
     configureRoutes(testApp, { authMiddlewares }) {
       const { requireAuth, requireApprovedOperator } = authMiddlewares;
-      testApp.post("/api/v1/operator/coaches", requireAuth, requireApprovedOperator, (_req, res) => {
+      testApp.post("/api/v1/_test/operator-coaches", requireAuth, requireApprovedOperator, (_req, res) => {
         res.status(201).json({ ok: true });
       });
-      testApp.post("/api/v1/operator/trips", requireAuth, requireApprovedOperator, (_req, res) => {
+      testApp.post("/api/v1/_test/operator-trips", requireAuth, requireApprovedOperator, (_req, res) => {
         res.status(201).json({ ok: true });
       });
     },
@@ -158,7 +158,7 @@ describe("TASK-008: Locations & Operator Onboarding/Approval APIs (TC-012..TC-01
     expect(dupRes.status).toBe(409);
 
     // TC-012: PENDING operator blocked from supply routes
-    const blockedCoach = await opAgent.post("/api/v1/operator/coaches").send({});
+    const blockedCoach = await opAgent.post("/api/v1/_test/operator-coaches").send({});
     expect(blockedCoach.status).toBe(403);
 
     // TC-013: Admin approves operator atomically
@@ -181,7 +181,7 @@ describe("TASK-008: Locations & Operator Onboarding/Approval APIs (TC-012..TC-01
     expect(auditDoc).toBeTruthy();
 
     // Approved operator can now access supply route
-    const allowedCoach = await opAgent.post("/api/v1/operator/coaches").send({});
+    const allowedCoach = await opAgent.post("/api/v1/_test/operator-coaches").send({});
     expect(allowedCoach.status).toBe(201);
   });
 
@@ -211,7 +211,7 @@ describe("TASK-008: Locations & Operator Onboarding/Approval APIs (TC-012..TC-01
       });
     expect(loginRes.status).toBe(200);
 
-    const tripBeforeSuspend = await opAgent.post("/api/v1/operator/trips").send({});
+    const tripBeforeSuspend = await opAgent.post("/api/v1/_test/operator-trips").send({});
     expect(tripBeforeSuspend.status).toBe(201);
 
     // TC-015: Admin suspends operator -> active sessions invalidated -> 401/403 on old session
@@ -219,7 +219,7 @@ describe("TASK-008: Locations & Operator Onboarding/Approval APIs (TC-012..TC-01
     expect(suspendRes.status).toBe(200);
     expect(suspendRes.body.operator.approvalStatus).toBe("SUSPENDED");
 
-    const tripAfterSuspend = await opAgent.post("/api/v1/operator/trips").send({});
+    const tripAfterSuspend = await opAgent.post("/api/v1/_test/operator-trips").send({});
     expect([401, 403]).toContain(tripAfterSuspend.status);
 
     const suspendAudit = await db.collection("audit_logs").findOne({
