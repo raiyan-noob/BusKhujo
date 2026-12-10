@@ -344,5 +344,30 @@
     "profileTitle": "Account & Language Preference",
     "saveProfile": "Save Profile",
     "profileSaved": "Profile updated."
+  },
+  "counterSync": {
+    "manageButton": "Counter Sync & Manifest",
+    "backToTrips": "Back to Trips",
+    "pageTitle": "Trip Counter Control & Manifest",
+    "seatsTab": "Live Counter Seat Sync",
+    "manifestTab": "Passenger Manifest",
+    "selectToBlockHint": "Tap green Available seats to counter-block, or dashed Blocked seats to unblock.",
+    "blockReasonLabel": "Counter Reason (optional)",
+    "blockReasonPlaceholder": "e.g. Counter walk-in / phone hold",
+    "blockSelected": "Counter-Block Selected",
+    "unblockSelected": "Unblock Selected",
+    "syncErrorRetry": "Refresh Live Seat Map",
+    "syncSuccess": "Seat inventory synchronized.",
+    "confirmedSeats": "Confirmed Seats",
+    "counterBlocked": "Counter Blocked",
+    "onlineLocked": "Online Holds",
+    "printManifest": "Print Manifest",
+    "pnrCol": "PNR",
+    "seatCol": "Seat",
+    "passengerCol": "Passenger",
+    "phoneCol": "Phone",
+    "stopsCol": "Boarding → Dropping",
+    "fareCol": "Fare",
+    "noConfirmedPassengers": "No confirmed passengers on this trip yet."
   }
 }

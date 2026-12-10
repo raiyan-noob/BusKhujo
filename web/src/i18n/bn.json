@@ -344,5 +344,30 @@
     "profileTitle": "অ্যাকাউন্ট ও ভাষার পছন্দ",
     "saveProfile": "প্রোফাইল সংরক্ষণ করুন",
     "profileSaved": "প্রোফাইল হালনাগাদ হয়েছে।"
+  },
+  "counterSync": {
+    "manageButton": "কাউন্টার সিঙ্ক ও ম্যানিফেস্ট",
+    "backToTrips": "ট্রিপ তালিকায় ফিরুন",
+    "pageTitle": "ট্রিপ কাউন্টার নিয়ন্ত্রণ ও ম্যানিফেস্ট",
+    "seatsTab": "লাইভ কাউন্টার সিট সিঙ্ক",
+    "manifestTab": "যাত্রী ম্যানিফেস্ট",
+    "selectToBlockHint": "কাউন্টার-ব্লক করতে সবুজ খালি সিটে ট্যাপ করুন, অথবা আনব্লক করতে ব্লক করা সিটে ট্যাপ করুন।",
+    "blockReasonLabel": "কাউন্টার কারণ (ঐচ্ছিক)",
+    "blockReasonPlaceholder": "যেমন: কাউন্টার বিক্রি / ফোন হোল্ড",
+    "blockSelected": "নির্বাচিত সিট ব্লক করুন",
+    "unblockSelected": "নির্বাচিত সিট আনব্লক করুন",
+    "syncErrorRetry": "সিট ম্যাপ রিফ্রেশ করুন",
+    "syncSuccess": "সিট ইনভেন্টরি সফলভাবে সিঙ্ক হয়েছে।",
+    "confirmedSeats": "নিশ্চিত সিট",
+    "counterBlocked": "কাউন্টার ব্লকড",
+    "onlineLocked": "অনলাইন হোল্ড",
+    "printManifest": "ম্যানিফেস্ট প্রিন্ট করুন",
+    "pnrCol": "PNR",
+    "seatCol": "সিট",
+    "passengerCol": "যাত্রীর নাম",
+    "phoneCol": "ফোন",
+    "stopsCol": "বোর্ডিং → ড্রপিং",
+    "fareCol": "ভাড়া",
+    "noConfirmedPassengers": "এই ট্রিপে এখনো কোনো নিশ্চিত যাত্রী নেই।"
   }
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
 import { apiClient } from "@/lib/apiClient";
 import { useLocale } from "@/i18n/LocaleProvider";
 import { BdtPrice } from "@/components/domain/BdtPrice";
@@ -279,8 +280,13 @@ export function OperatorTripsView({
                   ) : null}
                 </div>
 
-                <div className="flex items-center gap-3">
+                <div className="flex flex-wrap items-center gap-3">
                   <BdtPrice amount={trip.baseFareBdt} className="text-lg text-[var(--brand-primary)]" />
+                  <Link href={`/operator/trips/${trip.id}`}>
+                    <Button size="sm" variant="outline">
+                      {t("counterSync.manageButton")}
+                    </Button>
+                  </Link>
                   {trip.status === "SCHEDULED" ? (
                     <Button
                       size="sm"
