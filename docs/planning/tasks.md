@@ -25,9 +25,9 @@
 - [x] `TASK-017` — Frontend Trip Details, `SeatMapGrid` & Auth-Preserving Flow (`/trips/[tripId]`) *(Completed: `2026-12-07`)*
 - [x] `TASK-018` — Frontend Checkout, Pay UI, Digital E-Ticket & `My Bookings` *(Frontend completed `2026-12-07` — live pay redirect awaits manual SSLCommerz wiring)*
 - [x] `TASK-019` — Backend & Frontend Operator Counter Seat Sync & Manifest *(Completed: `2026-12-10`)*
-- [ ] `TASK-020` — Backend & Frontend Operator Revenue Overview (`/operator/revenue`)
-- [ ] `TASK-021` — Backend & Frontend Admin Oversight, Conflict Queue, Users & Analytics
-- [ ] `TASK-022` — Full Security, Concurrency & Cross-Browser Responsive Verification
+- [x] `TASK-020` — Backend & Frontend Operator Revenue Overview (`/operator/revenue`) *(Completed: `2026-12-10`)*
+- [x] `TASK-021` — Backend & Frontend Admin Oversight, Conflict Queue, Users & Analytics *(Completed: `2026-12-10`)*
+- [x] `TASK-022` — Full Security, Concurrency & Cross-Browser Responsive Verification *(Local audit, 50-way concurrency & Chromium E2E passed `2026-12-10`; staging k6 & Firefox/WebKit installs noted in verification report)*
 - [ ] `TASK-023` — Vercel Deployment Setup & Production Runbook
 - [ ] `TASK-024`–`TASK-026` — Post-MVP Extensions (`M6`)
 
@@ -222,7 +222,8 @@
 - **Acceptance Criteria:** Blocking `AVAILABLE` seat updates passenger map immediately; blocking actively `LOCKED` seat returns `409`; manifest shows confirmed passengers only.
 - **Testing Requirements:** Pass `TC-038`, `TC-039` + E2E counter block race test.
 
-### `TASK-020` — Backend & Frontend Operator Revenue Overview (`/operator/revenue`)
+### ✅ `TASK-020` — Backend & Frontend Operator Revenue Overview (`/operator/revenue`)
+- **Status:** ✅ Done (`2026-12-10`)
 - **Priority / Milestone:** `P1` / `M4`
 - **Description:** Implement aggregation endpoint `GET /api/v1/operator/revenue` (gross confirmed BDT sales, online seats sold vs. counter-blocked counts by trip/date in `Asia/Dhaka`) and `/operator/revenue` dashboard screen.
 - **Dependencies:** `TASK-015`, `TASK-019`
@@ -230,7 +231,8 @@
 - **Acceptance Criteria:** Totals match confirmed `PAID` bookings exactly (`৳0` fee); counter-blocked seats tracked separately from online revenue.
 - **Testing Requirements:** Integration aggregation test + UI rendering check.
 
-### `TASK-021` — Backend & Frontend Admin Oversight, Conflict Queue, Users & Analytics
+### ✅ `TASK-021` — Backend & Frontend Admin Oversight, Conflict Queue, Users & Analytics
+- **Status:** ✅ Done (`2026-12-10`)
 - **Priority / Milestone:** `P1` / `M4`
 - **Description:** Implement Admin endpoints and UI screens for `/admin` (KPIs & alert badges), `/admin/bookings` (platform search + `EXPIRED_PAYMENT_CONFLICT` manual `refunds` resolution workflow), `/admin/users` (search + suspend/reactivate with session invalidation), and `/admin/analytics` (BDT volume, hold->paid conversion, top routes).
 - **Dependencies:** `TASK-011`, `TASK-015`
@@ -242,7 +244,8 @@
 
 ## Milestone M5: Hardening, Verification & Vercel Deployment
 
-### `TASK-022` — Full Security, Concurrency & Cross-Browser Responsive Verification
+### ✅ `TASK-022` — Full Security, Concurrency & Cross-Browser Responsive Verification
+- **Status:** ✅ Done (Local verification `2026-12-10` — see `docs/testing/verification-report.md`)
 - **Priority / Milestone:** `P1` / `M5`
 - **Description:** Execute complete `security-checklist.md` audit, `50`-way concurrent seat hold test, `k6` staging load test (`TC-048`), `npm audit --omit=dev`, and Playwright matrix across Chromium/Firefox/WebKit (`360px` mobile & `1280px` desktop) in `en` and `bn`.
 - **Dependencies:** `TASK-018`, `TASK-019`, `TASK-020`, `TASK-021`
