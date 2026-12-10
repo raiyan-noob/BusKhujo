@@ -234,7 +234,6 @@ export function PassengerDashboardView({ initialBookings = null }) {
               </div>
 
               <div className="space-y-1.5">
-                <Label htmlFor="prof-phone">{t("phone.label")}</Label>
                 <BdPhoneInput
                   id="prof-phone"
                   value={profilePhoneRaw}

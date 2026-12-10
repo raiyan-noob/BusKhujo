@@ -4,10 +4,23 @@ test.describe("TASK-022: Responsive EN/BN, Print & Security Regression Suite", (
   test("TC-049: renders Home, Search, and Auth routes with zero horizontal overflow at 360px/desktop in EN and BN", async ({
     page,
   }) => {
-    const routes = ["/", "/search?from=dhaka&to=coxs-bazar&date=2099-12-20", "/auth/login"];
+    const routes = [
+      "/",
+      "/search?from=dhaka&to=coxs-bazar&date=2099-12-20",
+      "/auth/login",
+      "/auth/register",
+    ];
 
     for (const route of routes) {
       await page.goto(route, { waitUntil: "domcontentloaded" });
+
+      if (route === "/") {
+        await expect(page.getByRole("link", { name: "My Bookings" })).toHaveCount(0);
+      }
+      if (route === "/auth/register") {
+        await expect(page.getByRole("tab", { name: "Customer (Passenger)" })).toBeVisible();
+        await expect(page.getByRole("tab", { name: "Bus Operator" })).toBeVisible();
+      }
 
       const enOverflow = await page.evaluate(() => {
         return document.documentElement.scrollWidth > document.documentElement.clientWidth;

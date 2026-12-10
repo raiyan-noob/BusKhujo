@@ -187,8 +187,14 @@ export function OperatorRevenueView({ initialReport = null }) {
                 </thead>
                 <tbody className="divide-y divide-[var(--border-subtle)]">
                   {byTrip.map((row) => {
-                    const oName = locale === "bn" ? row.originNameBn : row.originNameEn;
-                    const dName = locale === "bn" ? row.destinationNameBn : row.destinationNameEn;
+                    const oName =
+                      locale === "bn"
+                        ? row.originNameBn || row.originNameEn
+                        : row.originNameEn;
+                    const dName =
+                      locale === "bn"
+                        ? row.destinationNameBn || row.destinationNameEn
+                        : row.destinationNameEn;
                     return (
                       <tr key={row.tripId}>
                         <td className="py-2 pr-3">

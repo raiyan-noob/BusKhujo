@@ -1,12 +1,14 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useLocale } from "@/i18n/LocaleProvider";
+import { apiClient } from "@/lib/apiClient";
 import { authClient } from "@/lib/authClient";
 import { normalizeBdPhone } from "@/lib/validators";
 import { BdPhoneInput } from "@/components/domain/BdPhoneInput";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -15,8 +17,11 @@ import { Label } from "@/components/ui/label";
 /**
  * Operator onboarding application form (requires signed-in user; submits to POST /api/v1/operators/apply).
  */
-export function ApplyOperatorForm({ user, isLoading = false }) {
+export function ApplyOperatorForm({ user, isLoading = false, initialOperator = undefined }) {
   const { t } = useLocale();
+  const [existingOperator, setExistingOperator] = useState(
+    initialOperator === undefined ? null : initialOperator
+  );
   const [nameEn, setNameEn] = useState("");
   const [nameBn, setNameBn] = useState("");
   const [phoneRaw, setPhoneRaw] = useState(user?.phone || "");
@@ -24,6 +29,28 @@ export function ApplyOperatorForm({ user, isLoading = false }) {
   const [error, setError] = useState("");
   const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+
+  useEffect(() => {
+    if (user?.phone && !phoneRaw) {
+      setPhoneRaw(user.phone);
+    }
+  }, [user?.phone, phoneRaw]);
+
+  useEffect(() => {
+    if (initialOperator !== undefined || !user) return;
+    let active = true;
+    apiClient
+      .get("/api/v1/operators/me")
+      .then((res) => {
+        if (active && res?.operator) {
+          setExistingOperator(res.operator);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [initialOperator, user]);
 
   if (isLoading) {
     return (
@@ -42,9 +69,44 @@ export function ApplyOperatorForm({ user, isLoading = false }) {
           <CardTitle>{t("operatorApply.title")}</CardTitle>
           <CardDescription>{t("operatorApply.signInRequired")}</CardDescription>
         </CardHeader>
-        <CardContent>
-          <Link href="/auth/login?redirect=%2Fauth%2Fapply-operator">
+        <CardContent className="space-y-3">
+          <Link href="/auth/login?redirect=%2Fauth%2Fapply-operator" className="block">
             <Button className="w-full">{t("operatorApply.signInToApply")}</Button>
+          </Link>
+          <Link href="/auth/register?type=operator" className="block">
+            <Button variant="outline" className="w-full">
+              {t("operatorApply.registerAsOperator")}
+            </Button>
+          </Link>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  if (existingOperator) {
+    return (
+      <Card className="mx-auto w-full max-w-lg">
+        <CardHeader>
+          <CardTitle className="flex items-center justify-between gap-2">
+            <span>{t("operatorApply.existingTitle")}</span>
+            <Badge
+              variant={
+                existingOperator.approvalStatus === "APPROVED"
+                  ? "success"
+                  : existingOperator.approvalStatus === "SUSPENDED"
+                    ? "danger"
+                    : "warning"
+              }
+            >
+              {t(`status.${existingOperator.approvalStatus}`)}
+            </Badge>
+          </CardTitle>
+          <CardDescription>{t("operatorApply.existingBody")}</CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <p className="font-semibold text-[var(--text-primary)]">{existingOperator.nameEn}</p>
+          <Link href="/operator" className="block">
+            <Button className="w-full">{t("operatorApply.goToOperatorPortal")}</Button>
           </Link>
         </CardContent>
       </Card>
@@ -121,6 +183,7 @@ export function ApplyOperatorForm({ user, isLoading = false }) {
 
             <BdPhoneInput
               id="op-phone"
+              label={t("operatorApply.contactPhone")}
               required
               value={phoneRaw}
               onValueChange={({ raw }) => setPhoneRaw(raw)}

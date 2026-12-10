@@ -11,10 +11,13 @@ function RegisterContent() {
   const searchParams = useSearchParams();
   const { refreshSession } = useAuth();
   const rawRedirect = searchParams.get("redirect") || "/";
+  const initialAccountType =
+    searchParams.get("type")?.toLowerCase() === "operator" ? "OPERATOR" : "PASSENGER";
 
   return (
     <RegisterForm
       rawRedirect={rawRedirect}
+      initialAccountType={initialAccountType}
       onAfterRegister={refreshSession}
       onSuccessRedirect={(target) => router.push(target)}
     />

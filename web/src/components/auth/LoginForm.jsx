@@ -29,12 +29,20 @@ export function LoginForm({ rawRedirect = "/", onSuccessRedirect, onAfterLogin }
     setSubmitting(true);
 
     try {
-      await authClient.signInWithEmail({ email: email.trim(), password });
+      const signInRes = await authClient.signInWithEmail({ email: email.trim(), password });
+      let resolvedUser = signInRes?.user || null;
       if (typeof onAfterLogin === "function") {
-        await onAfterLogin();
+        const refreshed = await onAfterLogin();
+        if (refreshed) resolvedUser = refreshed;
       }
       if (typeof onSuccessRedirect === "function") {
-        onSuccessRedirect(safeRedirect);
+        let target = safeRedirect;
+        if (safeRedirect === "/" && resolvedUser?.role === "ADMIN") {
+          target = "/admin";
+        } else if (safeRedirect === "/" && resolvedUser?.role === "OPERATOR") {
+          target = "/operator";
+        }
+        onSuccessRedirect(target);
       }
     } catch (err) {
       setError(err?.message || t("auth.genericError"));

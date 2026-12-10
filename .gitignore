@@ -8,6 +8,7 @@ node_modules/
 
 # Next.js / Build outputs
 .next/
+.next-playwright/
 out/
 dist/
 build/

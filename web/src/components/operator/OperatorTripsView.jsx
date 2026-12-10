@@ -259,7 +259,7 @@ export function OperatorTripsView({
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="font-semibold">
                       {trip.routeSummary
-                        ? `${locale === "bn" ? trip.routeSummary.originNameBn : trip.routeSummary.originNameEn} → ${locale === "bn" ? trip.routeSummary.destinationNameBn : trip.routeSummary.destinationNameEn}`
+                        ? `${locale === "bn" ? trip.routeSummary.originNameBn || trip.routeSummary.originNameEn : trip.routeSummary.originNameEn} → ${locale === "bn" ? trip.routeSummary.destinationNameBn || trip.routeSummary.destinationNameEn : trip.routeSummary.destinationNameEn}`
                         : trip.routeId}
                     </span>
                     <Badge

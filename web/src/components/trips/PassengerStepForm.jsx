@@ -150,9 +150,9 @@ export function PassengerStepForm({
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="hold-contact-phone">{t("phone.label")}</Label>
               <BdPhoneInput
                 id="hold-contact-phone"
+                required
                 value={contactPhoneRaw}
                 onValueChange={({ raw, normalized }) => {
                   setContactPhoneRaw(raw);

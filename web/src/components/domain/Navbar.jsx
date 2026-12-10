@@ -10,19 +10,26 @@ import { Button } from "@/components/ui/button";
 import { Sheet } from "@/components/ui/sheet";
 
 /**
- * Responsive mobile-first navigation header with bilingual switcher, auth state, and drawer.
+ * Responsive mobile-first navigation header with role-aware links, bilingual switcher, and drawer.
+ * Shows "My Bookings" strictly to registered passenger users (never guests, operators, or admins).
  */
 export function Navbar() {
   const { t } = useLocale();
-  const { user, signOut } = useAuth();
+  const { user, operatorProfile, signOut } = useAuth();
   const [drawerOpen, setDrawerOpen] = useState(false);
+
+  const isAdmin = user?.role === "ADMIN";
+  const isOperator = user?.role === "OPERATOR" || Boolean(operatorProfile);
+  const isRegisteredCustomer = Boolean(user) && !isAdmin && !isOperator;
+
+  const profileHref = isOperator ? "/operator" : isAdmin ? "/admin" : "/dashboard";
 
   const navLinks = [
     { href: "/", label: t("nav.searchBuses") },
-    { href: "/dashboard", label: t("nav.myBookings") },
-    ...(user?.role === "OPERATOR"
+    ...(isRegisteredCustomer ? [{ href: "/dashboard", label: t("nav.myBookings") }] : []),
+    ...(isOperator
       ? [{ href: "/operator", label: t("auth.operatorPortal") }]
-      : user?.role === "ADMIN"
+      : isAdmin
         ? [{ href: "/admin", label: t("auth.adminPortal") }]
         : [{ href: "/auth/apply-operator", label: t("nav.forOperators") }]),
   ];
@@ -68,7 +75,7 @@ export function Navbar() {
           <LocaleSwitcher />
           {user ? (
             <div className="hidden items-center gap-2 sm:flex">
-              <Link href="/dashboard">
+              <Link href={profileHref}>
                 <Button variant="outline" size="sm">
                   <User className="h-4 w-4" />
                   <span className="max-w-28 truncate">{user.name || user.email}</span>
@@ -113,9 +120,13 @@ export function Navbar() {
           <hr className="my-3 border-[var(--border-subtle)]" />
           {user ? (
             <>
-              <p className="px-3 py-1 text-xs font-medium text-[var(--text-secondary)]">
+              <Link
+                href={profileHref}
+                onClick={() => setDrawerOpen(false)}
+                className="rounded-lg px-3 py-2 text-xs font-semibold text-[var(--brand-primary)] hover:bg-slate-100"
+              >
                 {user.name || user.email}
-              </p>
+              </Link>
               <Button variant="outline" className="mt-1 w-full justify-center" onClick={handleSignOut}>
                 <LogOut className="h-4 w-4" />
                 {t("auth.signOut")}

@@ -5,8 +5,10 @@ import { LocaleProvider } from "../src/i18n/LocaleProvider.jsx";
 import { LoginForm } from "../src/components/auth/LoginForm.jsx";
 import { RegisterForm } from "../src/components/auth/RegisterForm.jsx";
 import { ApplyOperatorForm } from "../src/components/auth/ApplyOperatorForm.jsx";
+import { AuthProvider } from "../src/components/domain/AuthProvider.jsx";
+import { Navbar } from "../src/components/domain/Navbar.jsx";
 import { authClient } from "../src/lib/authClient.js";
-import { ApiError, apiRequest } from "../src/lib/apiClient.js";
+import { apiClient, ApiError, apiRequest } from "../src/lib/apiClient.js";
 
 afterEach(() => {
   cleanup();
@@ -154,5 +156,99 @@ describe("TASK-007: Login, Register & Apply-Operator components (TC-045)", () =>
       requestId: "req-1",
     });
     expect(new ApiError("msg", { status: 400 })).toBeInstanceOf(Error);
+  });
+
+  it("supports registering as a Bus Operator directly from RegisterForm and redirects to /operator", async () => {
+    const user = userEvent.setup();
+    const signUpSpy = vi
+      .spyOn(authClient, "signUpWithEmail")
+      .mockResolvedValue({ user: { id: "u-op" } });
+    const applySpy = vi.spyOn(authClient, "applyAsOperator").mockResolvedValue({ ok: true });
+    const onRedirect = vi.fn();
+
+    render(
+      <LocaleProvider initialLocale="en">
+        <RegisterForm rawRedirect="/" onSuccessRedirect={onRedirect} />
+      </LocaleProvider>
+    );
+
+    await user.click(screen.getByRole("tab", { name: "Bus Operator" }));
+    await user.type(screen.getByLabelText(/Full Name/i), "Karim Travels Owner");
+    await user.type(screen.getByLabelText(/Email Address/i), "karim@bus.test");
+    await user.type(screen.getByLabelText(/Bangladeshi Mobile Number/i), "01812345678");
+    await user.type(screen.getByLabelText(/Password/i), "Password123!");
+    await user.type(screen.getByLabelText(/Company Name \(English\)/i), "Karim Paribahan");
+    await user.click(screen.getByRole("button", { name: "Create Operator Account" }));
+
+    await waitFor(() => {
+      expect(signUpSpy).toHaveBeenCalledWith(
+        expect.objectContaining({ email: "karim@bus.test", phone: "+8801812345678" })
+      );
+      expect(applySpy).toHaveBeenCalledWith(
+        expect.objectContaining({ nameEn: "Karim Paribahan", contactPhone: "+8801812345678" })
+      );
+      expect(onRedirect).toHaveBeenCalledWith("/operator");
+    });
+  });
+
+  it("shows My Bookings in Navbar strictly to registered customer users and hides it for guests and operators", async () => {
+    vi.spyOn(authClient, "getSession").mockResolvedValue({ user: null });
+    vi.spyOn(apiClient, "get").mockResolvedValue({ operator: null });
+
+    render(
+      <LocaleProvider initialLocale="en">
+        <AuthProvider>
+          <Navbar />
+        </AuthProvider>
+      </LocaleProvider>
+    );
+
+    await waitFor(() => {
+      expect(screen.getByRole("link", { name: "Search Buses" })).toBeInTheDocument();
+    });
+    expect(screen.queryByRole("link", { name: "My Bookings" })).not.toBeInTheDocument();
+    cleanup();
+
+    vi.spyOn(authClient, "getSession").mockResolvedValue({
+      user: { id: "u-pax", name: "Passenger One", role: "PASSENGER" },
+    });
+    vi.spyOn(apiClient, "get").mockResolvedValue({ operator: null });
+
+    render(
+      <LocaleProvider initialLocale="en">
+        <AuthProvider>
+          <Navbar />
+        </AuthProvider>
+      </LocaleProvider>
+    );
+
+    await waitFor(() => {
+      expect(screen.getByRole("link", { name: "My Bookings" })).toHaveAttribute(
+        "href",
+        "/dashboard"
+      );
+    });
+    cleanup();
+
+    vi.spyOn(authClient, "getSession").mockResolvedValue({
+      user: { id: "u-op", name: "Operator One", role: "OPERATOR" },
+    });
+    vi.spyOn(apiClient, "get").mockResolvedValue({ operator: { approvalStatus: "APPROVED" } });
+
+    render(
+      <LocaleProvider initialLocale="en">
+        <AuthProvider>
+          <Navbar />
+        </AuthProvider>
+      </LocaleProvider>
+    );
+
+    await waitFor(() => {
+      expect(screen.getByRole("link", { name: "Operator Portal" })).toHaveAttribute(
+        "href",
+        "/operator"
+      );
+    });
+    expect(screen.queryByRole("link", { name: "My Bookings" })).not.toBeInTheDocument();
   });
 });

@@ -1,21 +1,37 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { apiClient } from "@/lib/apiClient";
 import { authClient } from "@/lib/authClient";
 
 const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
+  const [operatorProfile, setOperatorProfile] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
 
   const refreshSession = useCallback(async () => {
     try {
       const session = await authClient.getSession();
-      setUser(session?.user || null);
-      return session?.user || null;
+      const sessionUser = session?.user || null;
+      setUser(sessionUser);
+
+      if (sessionUser && (sessionUser.role === "OPERATOR" || sessionUser.role === "PASSENGER")) {
+        try {
+          const opRes = await apiClient.get("/api/v1/operators/me");
+          setOperatorProfile(opRes?.operator || null);
+        } catch {
+          setOperatorProfile(null);
+        }
+      } else {
+        setOperatorProfile(null);
+      }
+
+      return sessionUser;
     } catch {
       setUser(null);
+      setOperatorProfile(null);
       return null;
     } finally {
       setIsLoading(false);
@@ -31,12 +47,13 @@ export function AuthProvider({ children }) {
       await authClient.signOut();
     } finally {
       setUser(null);
+      setOperatorProfile(null);
     }
   }, []);
 
   const value = useMemo(
-    () => ({ user, isLoading, refreshSession, signOut }),
-    [user, isLoading, refreshSession, signOut]
+    () => ({ user, operatorProfile, isLoading, refreshSession, signOut }),
+    [user, operatorProfile, isLoading, refreshSession, signOut]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

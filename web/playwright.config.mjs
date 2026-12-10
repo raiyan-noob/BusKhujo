@@ -6,7 +6,7 @@ export default defineConfig({
   fullyParallel: true,
   reporter: "list",
   use: {
-    baseURL: process.env.PLAYWRIGHT_BASE_URL || "http://127.0.0.1:3000",
+    baseURL: process.env.PLAYWRIGHT_BASE_URL || "http://127.0.0.1:3100",
     trace: "on-first-retry",
   },
   projects: [
@@ -33,9 +33,10 @@ export default defineConfig({
   webServer: process.env.PLAYWRIGHT_SKIP_WEBSERVER
     ? undefined
     : {
-        command: "npm run start -- -p 3000 -H 127.0.0.1",
-        url: "http://127.0.0.1:3000",
-        reuseExistingServer: true,
+        command: "npm run start -- -p 3100 -H 127.0.0.1",
+        env: { NEXT_DIST_DIR: ".next-playwright" },
+        url: "http://127.0.0.1:3100",
+        reuseExistingServer: false,
         timeout: 60_000,
       },
 });

@@ -13,6 +13,7 @@ import { cn } from "@/lib/utils";
 export function BdPhoneInput({
   id,
   name = "phone",
+  label,
   value = "",
   required = false,
   onValueChange,
@@ -43,7 +44,7 @@ export function BdPhoneInput({
   return (
     <div className={cn("flex flex-col gap-1.5", className)}>
       <Label htmlFor={inputId}>
-        {t("phone.label")}
+        {label || t("phone.label")}
         {required ? <span className="ml-1 text-[var(--status-danger)]">*</span> : null}
       </Label>
       <div className="flex items-stretch">

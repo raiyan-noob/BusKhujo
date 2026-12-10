@@ -11,20 +11,41 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Tabs } from "@/components/ui/tabs";
 
 /**
- * Passenger registration form enforcing mandatory Bangladeshi mobile normalization.
+ * Unified Registration Form allowing sign-up as Customer (Passenger) or Bus Operator.
+ * Server BetterAuth creates accounts safely as PASSENGER; Bus Operator applications
+ * immediately submit a PENDING company profile via POST /api/v1/operators/apply.
  */
-export function RegisterForm({ rawRedirect = "/", onSuccessRedirect, onAfterRegister }) {
+export function RegisterForm({
+  rawRedirect = "/",
+  initialAccountType = "PASSENGER",
+  onSuccessRedirect,
+  onAfterRegister,
+}) {
   const { locale, t } = useLocale();
   const safeRedirect = sanitizeRedirectPath(rawRedirect, "/");
 
+  const [accountType, setAccountType] = useState(
+    initialAccountType === "OPERATOR" ? "OPERATOR" : "PASSENGER"
+  );
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phoneRaw, setPhoneRaw] = useState("");
   const [password, setPassword] = useState("");
+
+  // Bus Operator company fields
+  const [companyNameEn, setCompanyNameEn] = useState("");
+  const [companyNameBn, setCompanyNameBn] = useState("");
+  const [operatorPhoneRaw, setOperatorPhoneRaw] = useState("");
+  const [tradeLicenseNo, setTradeLicenseNo] = useState("");
+
+  const [accountCreated, setAccountCreated] = useState(false);
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
+
+  const isOperatorSignup = accountType === "OPERATOR";
 
   async function handleSubmit(event) {
     event.preventDefault();
@@ -36,25 +57,61 @@ export function RegisterForm({ rawRedirect = "/", onSuccessRedirect, onAfterRegi
       return;
     }
 
-    if (password.length < 8) {
+    if (!accountCreated && password.length < 8) {
       setError(t("auth.passwordTooShort"));
       return;
     }
 
+    let normalizedOperatorPhone = normalizedPhone;
+    if (isOperatorSignup) {
+      if (companyNameEn.trim().length < 2) {
+        setError(t("operatorApply.companyNameEn"));
+        return;
+      }
+      if (operatorPhoneRaw.trim()) {
+        const parsedOpPhone = normalizeBdPhone(operatorPhoneRaw);
+        if (!parsedOpPhone) {
+          setError(t("auth.invalidPhone"));
+          return;
+        }
+        normalizedOperatorPhone = parsedOpPhone;
+      }
+    }
+
     setSubmitting(true);
     try {
-      await authClient.signUpWithEmail({
-        name: name.trim(),
-        email: email.trim(),
-        password,
-        phone: normalizedPhone,
-        preferredLocale: locale,
-      });
+      if (!accountCreated) {
+        await authClient.signUpWithEmail({
+          name: name.trim(),
+          email: email.trim(),
+          password,
+          phone: normalizedPhone,
+          preferredLocale: locale,
+        });
+        setAccountCreated(true);
+      }
+
+      if (isOperatorSignup) {
+        try {
+          await authClient.applyAsOperator({
+            nameEn: companyNameEn.trim(),
+            nameBn: companyNameBn.trim() || undefined,
+            contactPhone: normalizedOperatorPhone,
+            tradeLicenseNo: tradeLicenseNo.trim() || undefined,
+          });
+        } catch (applyErr) {
+          setError(applyErr?.message || t("auth.operatorApplyRetry"));
+          return;
+        }
+      }
+
       if (typeof onAfterRegister === "function") {
         await onAfterRegister();
       }
       if (typeof onSuccessRedirect === "function") {
-        onSuccessRedirect(safeRedirect);
+        const target =
+          isOperatorSignup && safeRedirect === "/" ? "/operator" : safeRedirect;
+        onSuccessRedirect(target);
       }
     } catch (err) {
       setError(err?.message || t("auth.genericError"));
@@ -75,6 +132,21 @@ export function RegisterForm({ rawRedirect = "/", onSuccessRedirect, onAfterRegi
         <CardDescription>{t("auth.registerSubtitle")}</CardDescription>
       </CardHeader>
       <CardContent>
+        <div className="mb-4 space-y-1.5">
+          <Label>{t("auth.accountTypeLabel")}</Label>
+          <Tabs
+            value={accountType}
+            onValueChange={(nextType) => {
+              setAccountType(nextType);
+              setError("");
+            }}
+            items={[
+              { value: "PASSENGER", label: t("auth.accountPassenger") },
+              { value: "OPERATOR", label: t("auth.accountOperator") },
+            ]}
+          />
+        </div>
+
         <form onSubmit={handleSubmit} className="space-y-4">
           {error ? (
             <Alert variant="danger">
@@ -88,6 +160,7 @@ export function RegisterForm({ rawRedirect = "/", onSuccessRedirect, onAfterRegi
               id="register-name"
               required
               minLength={2}
+              disabled={accountCreated}
               autoComplete="name"
               placeholder={t("auth.fullNamePlaceholder")}
               value={name}
@@ -101,6 +174,7 @@ export function RegisterForm({ rawRedirect = "/", onSuccessRedirect, onAfterRegi
               id="register-email"
               type="email"
               required
+              disabled={accountCreated}
               autoComplete="email"
               placeholder={t("auth.emailPlaceholder")}
               value={email}
@@ -122,6 +196,7 @@ export function RegisterForm({ rawRedirect = "/", onSuccessRedirect, onAfterRegi
               type="password"
               required
               minLength={8}
+              disabled={accountCreated}
               autoComplete="new-password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
@@ -129,8 +204,61 @@ export function RegisterForm({ rawRedirect = "/", onSuccessRedirect, onAfterRegi
             <p className="text-xs text-[var(--text-secondary)]">{t("auth.passwordHint")}</p>
           </div>
 
+          {isOperatorSignup ? (
+            <div className="space-y-3 rounded-xl border border-[var(--border-subtle)] bg-slate-50 p-3.5">
+              <p className="text-xs font-medium text-[var(--text-secondary)]">
+                {t("auth.operatorSignupNote")}
+              </p>
+
+              <div className="space-y-1.5">
+                <Label htmlFor="register-op-name-en">{t("operatorApply.companyNameEn")}</Label>
+                <Input
+                  id="register-op-name-en"
+                  required
+                  minLength={2}
+                  placeholder={t("operatorApply.companyNameEnPlaceholder")}
+                  value={companyNameEn}
+                  onChange={(e) => setCompanyNameEn(e.target.value)}
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <Label htmlFor="register-op-name-bn">{t("operatorApply.companyNameBn")}</Label>
+                <Input
+                  id="register-op-name-bn"
+                  placeholder={t("operatorApply.companyNameBnPlaceholder")}
+                  value={companyNameBn}
+                  onChange={(e) => setCompanyNameBn(e.target.value)}
+                />
+              </div>
+
+              <BdPhoneInput
+                id="register-op-phone"
+                label={t("operatorApply.contactPhone")}
+                value={operatorPhoneRaw}
+                onValueChange={({ raw }) => setOperatorPhoneRaw(raw)}
+              />
+
+              <div className="space-y-1.5">
+                <Label htmlFor="register-op-license">{t("operatorApply.tradeLicenseNo")}</Label>
+                <Input
+                  id="register-op-license"
+                  placeholder={t("operatorApply.tradeLicensePlaceholder")}
+                  value={tradeLicenseNo}
+                  onChange={(e) => setTradeLicenseNo(e.target.value)}
+                />
+              </div>
+            </div>
+          ) : null}
+
           <Button type="submit" disabled={submitting} className="w-full">
-            {submitting ? t("auth.registering") : t("auth.registerCta")}
+            {submitting
+              ? isOperatorSignup
+                ? t("auth.operatorRegistering")
+                : t("auth.registering")
+              : isOperatorSignup
+                ? t("auth.operatorRegisterButton")
+                : t("auth.registerCta")}
           </Button>
         </form>
 
