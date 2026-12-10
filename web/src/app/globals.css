@@ -1,8 +1,11 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
   --bg-canvas: #f8fafc;
   --bg-surface: #ffffff;
+  --bg-elevated: #f1f5f9;
   --text-primary: #0f172a;
   --text-secondary: #475569;
   --brand-primary: #047857;
@@ -14,16 +17,45 @@
   --font-bangla: "Hind Siliguri";
 }
 
+.dark {
+  --bg-canvas: #090e1a;
+  --bg-surface: #111827;
+  --bg-elevated: #1e293b;
+  --text-primary: #f1f5f9;
+  --text-secondary: #94a3b8;
+  --brand-primary: #10b981;
+  --brand-hover: #059669;
+  --accent-warm: #f59e0b;
+  --status-success: #22c55e;
+  --status-danger: #ef4444;
+  --border-subtle: #1f2937;
+}
+
 body {
   background-color: var(--bg-canvas);
   color: var(--text-primary);
   font-family: var(--font-sans), var(--font-bangla), system-ui, sans-serif;
   line-height: 1.55;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.bg-buskhujo-grid {
+  background-image: radial-gradient(rgba(15, 23, 42, 0.06) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+.dark .bg-buskhujo-grid {
+  background-image: radial-gradient(rgba(148, 163, 184, 0.1) 1px, transparent 1px);
 }
 
 ::selection {
   background-color: #d1fae5;
   color: #064e3b;
+}
+
+.dark ::selection {
+  background-color: #064e3b;
+  color: #d1fae5;
 }
 
 h1,
@@ -47,7 +79,8 @@ h4 {
     margin: 12mm;
   }
   body {
-    background-color: #ffffff;
+    background-color: #ffffff !important;
+    color: #0f172a !important;
     print-color-adjust: exact;
     -webkit-print-color-adjust: exact;
   }

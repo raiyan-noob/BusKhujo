@@ -32,8 +32,8 @@ export function Sheet({ open, onOpenChange, title, closeLabel = "Close", childre
         aria-modal="true"
         aria-label={title}
         className={cn(
-          "relative z-10 flex h-full w-72 max-w-[85vw] flex-col bg-white p-5 shadow-xl",
-          side === "right" ? "ml-auto" : "mr-auto"
+          "relative z-10 flex h-full w-72 max-w-[85vw] flex-col border-r border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 shadow-xl",
+          side === "right" ? "ml-auto border-r-0 border-l" : "mr-auto"
         )}
       >
         <div className="mb-4 flex items-center justify-between border-b border-[var(--border-subtle)] pb-3">
@@ -42,7 +42,7 @@ export function Sheet({ open, onOpenChange, title, closeLabel = "Close", childre
             type="button"
             onClick={() => onOpenChange(false)}
             aria-label={closeLabel}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-[var(--text-secondary)] hover:bg-slate-100 dark:hover:bg-slate-800"
           >
             <X className="h-5 w-5" />
           </button>

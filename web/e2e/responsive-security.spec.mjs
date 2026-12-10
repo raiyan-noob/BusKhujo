@@ -37,6 +37,15 @@ test.describe("TASK-022: Responsive EN/BN, Print & Security Regression Suite", (
         expect(bnOverflow).toBe(false);
         await page.getByRole("button", { name: "EN", exact: true }).click();
       }
+
+      if (route === "/") {
+        const darkBtn = page.getByRole("button", { name: /dark mode/i });
+        await darkBtn.click();
+        await expect(page.locator("html")).toHaveClass(/dark/);
+        const lightBtn = page.getByRole("button", { name: /light mode/i });
+        await lightBtn.click();
+        await expect(page.locator("html")).not.toHaveClass(/dark/);
+      }
     }
   });
 

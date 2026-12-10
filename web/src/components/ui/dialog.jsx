@@ -32,7 +32,7 @@ export function Dialog({ open, onOpenChange, title, description, closeLabel = "C
         aria-modal="true"
         aria-label={title}
         className={cn(
-          "relative z-10 max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-xl border border-[var(--border-subtle)] bg-white p-6 shadow-xl",
+          "relative z-10 max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-xl",
           className
         )}
       >
@@ -47,7 +47,7 @@ export function Dialog({ open, onOpenChange, title, description, closeLabel = "C
             type="button"
             onClick={() => onOpenChange(false)}
             aria-label={closeLabel}
-            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100"
+            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-[var(--text-secondary)] hover:bg-slate-100 dark:hover:bg-slate-800"
           >
             <X className="h-4 w-4" />
           </button>

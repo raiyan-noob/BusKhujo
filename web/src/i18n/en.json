@@ -13,7 +13,10 @@
     "register": "Register",
     "menu": "Menu",
     "close": "Close",
-    "switchLanguage": "Switch language"
+    "switchLanguage": "Switch language",
+    "toggleTheme": "Toggle color theme",
+    "lightMode": "Switch to light mode",
+    "darkMode": "Switch to dark mode"
   },
   "home": {
     "badge": "Bangladesh Intercity Ticketing",

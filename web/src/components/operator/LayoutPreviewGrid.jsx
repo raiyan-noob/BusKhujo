@@ -62,7 +62,7 @@ export function LayoutPreviewGrid({ layoutType = "2x2", rows = 9, deckCount = 1 
   }
 
   return (
-    <div className="space-y-3 rounded-xl border border-[var(--border-subtle)] bg-slate-50 p-4">
+    <div className="space-y-3 rounded-xl border border-[var(--border-subtle)] bg-slate-50 p-4 dark:bg-slate-900/60">
       <div className="flex items-center justify-between gap-2">
         <span className="text-sm font-semibold">{t("fleet.previewTitle")}</span>
         <Badge data-testid="layout-total-seats">
@@ -81,9 +81,9 @@ export function LayoutPreviewGrid({ layoutType = "2x2", rows = 9, deckCount = 1 
         />
       ) : null}
 
-      <div className="mx-auto max-w-[260px] rounded-lg border border-[var(--border-subtle)] bg-white p-3">
+      <div className="mx-auto max-w-[260px] rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3">
         <div className="mb-2 flex justify-end border-b border-dashed border-[var(--border-subtle)] pb-2">
-          <span className="rounded bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600">
+          <span className="rounded bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-[var(--text-secondary)] dark:bg-slate-800">
             🛞 {t("fleet.driverLabel")}
           </span>
         </div>
@@ -106,7 +106,7 @@ export function LayoutPreviewGrid({ layoutType = "2x2", rows = 9, deckCount = 1 
                   return (
                     <div
                       key={code}
-                      className="flex h-8 items-center justify-center rounded border border-emerald-600 bg-white text-[11px] font-mono font-semibold text-slate-800"
+                      className="flex h-8 items-center justify-center rounded border border-emerald-600 bg-[var(--bg-surface)] text-[11px] font-mono font-semibold text-[var(--text-primary)]"
                     >
                       {code}
                     </div>

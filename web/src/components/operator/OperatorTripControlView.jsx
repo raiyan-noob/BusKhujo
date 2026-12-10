@@ -269,9 +269,9 @@ export function OperatorTripControlView({
                   ) : null}
 
                   {currentDeck ? (
-                    <div className="mx-auto max-w-[340px] rounded-2xl border border-[var(--border-subtle)] bg-slate-50 p-4">
+                    <div className="mx-auto max-w-[340px] rounded-2xl border border-[var(--border-subtle)] bg-slate-50 p-4 dark:bg-slate-900/60">
                       <div className="mb-3 flex justify-end border-b border-dashed border-[var(--border-subtle)] pb-2">
-                        <span className="rounded bg-white px-2.5 py-1 text-xs font-medium text-[var(--text-secondary)]">
+                        <span className="rounded bg-[var(--bg-surface)] px-2.5 py-1 text-xs font-medium text-[var(--text-secondary)]">
                           🛞 {t("fleet.driverLabel")}
                         </span>
                       </div>
@@ -310,12 +310,12 @@ export function OperatorTripControlView({
                                       isSelBlock || isSelUnblock
                                         ? "border-[var(--brand-primary)] bg-[var(--brand-primary)] text-white"
                                         : seat.status === "AVAILABLE"
-                                          ? "border-emerald-600 bg-white text-slate-900 hover:bg-emerald-50 cursor-pointer"
+                                          ? "border-emerald-600 bg-[var(--bg-surface)] text-[var(--text-primary)] hover:bg-emerald-50 dark:hover:bg-emerald-950/60 cursor-pointer"
                                           : seat.status === "BLOCKED"
-                                            ? "border-dashed border-slate-600 bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer"
+                                            ? "border-dashed border-slate-600 bg-slate-100 text-slate-700 hover:bg-slate-200 dark:border-slate-500 dark:bg-slate-800/80 dark:text-slate-300 dark:hover:bg-slate-700 cursor-pointer"
                                             : seat.status === "LOCKED"
-                                              ? "border-amber-400 bg-amber-100 text-amber-900 cursor-not-allowed"
-                                              : "border-slate-300 bg-slate-200 text-slate-500 cursor-not-allowed"
+                                              ? "border-amber-400 bg-amber-100 text-amber-900 dark:border-amber-700 dark:bg-amber-950/60 dark:text-amber-300 cursor-not-allowed"
+                                              : "border-slate-300 bg-slate-200 text-slate-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400 cursor-not-allowed"
                                     )}
                                   >
                                     <span className="leading-none">{seat.seatCode}</span>

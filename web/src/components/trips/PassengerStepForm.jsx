@@ -162,7 +162,7 @@ export function PassengerStepForm({
             </div>
           </div>
 
-          <div className="space-y-2 rounded-lg border border-[var(--border-subtle)] bg-slate-50 p-3">
+          <div className="space-y-2 rounded-lg border border-[var(--border-subtle)] bg-slate-50 p-3 dark:bg-slate-900/60">
             <p className="text-xs text-[var(--text-secondary)]">
               {t("tripDetail.passengerNamesHint")}
             </p>

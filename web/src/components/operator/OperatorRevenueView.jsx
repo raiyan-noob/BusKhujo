@@ -79,7 +79,7 @@ export function OperatorRevenueView({ initialReport = null }) {
 
       <form
         onSubmit={handleFilterSubmit}
-        className="grid gap-3 rounded-xl border border-[var(--border-subtle)] bg-white p-4 sm:grid-cols-3 sm:items-end"
+        className="grid gap-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 sm:grid-cols-3 sm:items-end"
       >
         <div className="space-y-1">
           <Label htmlFor="rev-from">{t("revenue.fromDate")}</Label>

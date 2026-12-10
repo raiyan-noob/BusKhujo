@@ -102,7 +102,7 @@ export function CheckoutPayView({ bookingId, initialBooking = null }) {
         </h1>
 
         {loading ? (
-          <div className="h-48 animate-pulse rounded-2xl bg-slate-100" />
+          <div className="h-48 animate-pulse rounded-2xl bg-slate-100 dark:bg-slate-800" />
         ) : booking ? (
           <>
             <HoldCountdownBanner
@@ -135,7 +135,7 @@ export function CheckoutPayView({ bookingId, initialBooking = null }) {
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
-                <div className="flex items-center justify-between rounded-xl border border-[var(--border-subtle)] bg-slate-50 p-4">
+                <div className="flex items-center justify-between rounded-xl border border-[var(--border-subtle)] bg-slate-50 p-4 dark:bg-slate-900/60">
                   <div>
                     <p className="text-xs text-[var(--text-secondary)]">
                       {t("checkout.totalPayable")}

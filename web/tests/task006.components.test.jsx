@@ -6,6 +6,8 @@ import { LocaleProvider, useLocale } from "../src/i18n/LocaleProvider.jsx";
 import { LocaleSwitcher } from "../src/components/domain/LocaleSwitcher.jsx";
 import { BdtPrice } from "../src/components/domain/BdtPrice.jsx";
 import { BdPhoneInput } from "../src/components/domain/BdPhoneInput.jsx";
+import { ThemeProvider } from "../src/components/domain/ThemeProvider.jsx";
+import { ThemeToggle } from "../src/components/domain/ThemeToggle.jsx";
 
 afterEach(() => {
   cleanup();
@@ -93,5 +95,28 @@ describe("TASK-006: LocaleSwitcher & BdPhoneInput component behavior", () => {
     expect(screen.getByRole("alert")).toHaveTextContent(
       "অনুগ্রহ করে একটি বৈধ বাংলাদেশি মোবাইল নম্বর লিখুন (+88013–019)।"
     );
+  });
+
+  it("toggles between light and dark mode cleanly and persists theme preference", async () => {
+    const user = userEvent.setup();
+    document.documentElement.classList.remove("dark");
+
+    render(
+      <ThemeProvider initialTheme="light">
+        <LocaleProvider initialLocale="en">
+          <ThemeToggle />
+        </LocaleProvider>
+      </ThemeProvider>
+    );
+
+    const toggleToDark = screen.getByRole("button", { name: "Switch to dark mode" });
+    await user.click(toggleToDark);
+    expect(document.documentElement.classList.contains("dark")).toBe(true);
+    expect(window.localStorage.getItem("buskhujo_theme")).toBe("dark");
+
+    const toggleToLight = screen.getByRole("button", { name: "Switch to light mode" });
+    await user.click(toggleToLight);
+    expect(document.documentElement.classList.contains("dark")).toBe(false);
+    expect(window.localStorage.getItem("buskhujo_theme")).toBe("light");
   });
 });

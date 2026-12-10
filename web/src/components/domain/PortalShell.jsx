@@ -7,6 +7,7 @@ import { ArrowLeft, Bus, LogOut, Menu } from "lucide-react";
 import { useLocale } from "@/i18n/LocaleProvider";
 import { useAuth } from "@/components/domain/AuthProvider";
 import { LocaleSwitcher } from "@/components/domain/LocaleSwitcher";
+import { ThemeToggle } from "@/components/domain/ThemeToggle";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Sheet } from "@/components/ui/sheet";
@@ -34,8 +35,8 @@ export function PortalShell({ portalTitle, roleBadge, navItems = [], children })
               className={cn(
                 "rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
                 active
-                  ? "bg-emerald-50 text-[var(--brand-primary)]"
-                  : "text-[var(--text-secondary)] hover:bg-slate-100 hover:text-[var(--text-primary)]"
+                  ? "bg-emerald-50 text-[var(--brand-primary)] dark:bg-emerald-950/60 dark:text-emerald-300"
+                  : "text-[var(--text-secondary)] hover:bg-slate-100 hover:text-[var(--text-primary)] dark:hover:bg-slate-800"
               )}
             >
               {item.label}
@@ -49,7 +50,7 @@ export function PortalShell({ portalTitle, roleBadge, navItems = [], children })
   return (
     <div className="flex min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)]">
       {/* Desktop Fixed Sidebar */}
-      <aside className="hidden w-60 shrink-0 flex-col border-r border-[var(--border-subtle)] bg-white lg:flex">
+      <aside className="hidden w-60 shrink-0 flex-col border-r border-[var(--border-subtle)] bg-[var(--bg-surface)] lg:flex">
         <div className="flex h-16 items-center gap-2 border-b border-[var(--border-subtle)] px-4">
           <Link href="/" className="flex items-center gap-2 font-bold">
             <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--brand-primary)] text-white">
@@ -88,14 +89,14 @@ export function PortalShell({ portalTitle, roleBadge, navItems = [], children })
       </aside>
 
       {/* Main Column */}
-      <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-[var(--border-subtle)] bg-white px-4 lg:h-16">
+      <div className="bg-buskhujo-grid flex min-w-0 flex-1 flex-col">
+        <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]/90 px-4 backdrop-blur-md lg:h-16">
           <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={() => setDrawerOpen(true)}
               aria-label={t("nav.menu")}
-              className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-slate-700 hover:bg-slate-100 lg:hidden"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-[var(--text-secondary)] hover:bg-slate-100 dark:hover:bg-slate-800 lg:hidden"
             >
               <Menu className="h-5 w-5" />
             </button>
@@ -103,6 +104,7 @@ export function PortalShell({ portalTitle, roleBadge, navItems = [], children })
           </div>
 
           <div className="flex items-center gap-2">
+            <ThemeToggle />
             <LocaleSwitcher />
           </div>
         </header>

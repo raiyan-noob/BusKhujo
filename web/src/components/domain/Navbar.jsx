@@ -6,6 +6,7 @@ import { Bus, LogOut, Menu, User } from "lucide-react";
 import { useLocale } from "@/i18n/LocaleProvider";
 import { useAuth } from "@/components/domain/AuthProvider";
 import { LocaleSwitcher } from "@/components/domain/LocaleSwitcher";
+import { ThemeToggle } from "@/components/domain/ThemeToggle";
 import { Button } from "@/components/ui/button";
 import { Sheet } from "@/components/ui/sheet";
 
@@ -40,19 +41,19 @@ export function Navbar() {
   }
 
   return (
-    <header className="sticky top-0 z-40 border-b border-[var(--border-subtle)] bg-white/95 backdrop-blur-xs print:hidden">
+    <header className="sticky top-0 z-40 border-b border-[var(--border-subtle)] bg-white/85 backdrop-blur-md transition-colors dark:bg-slate-900/85 print:hidden">
       <div className="mx-auto flex h-14 max-w-[1200px] items-center justify-between px-4 lg:h-16">
         <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={() => setDrawerOpen(true)}
             aria-label={t("nav.menu")}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-slate-700 hover:bg-slate-100 md:hidden"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-[var(--text-secondary)] hover:bg-slate-100 dark:hover:bg-slate-800 md:hidden"
           >
             <Menu className="h-5 w-5" />
           </button>
-          <Link href="/" className="flex items-center gap-2 font-bold text-[var(--text-primary)]">
-            <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--brand-primary)] text-white">
+          <Link href="/" className="group flex items-center gap-2 font-bold text-[var(--text-primary)]">
+            <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--brand-primary)] text-white shadow-xs transition-transform group-hover:scale-105">
               <Bus className="h-4 w-4" />
             </span>
             <span className="text-lg tracking-tight">{t("app.name")}</span>
@@ -64,7 +65,7 @@ export function Navbar() {
             <Link
               key={item.href}
               href={item.href}
-              className="text-sm font-medium text-[var(--text-secondary)] transition-colors hover:text-[var(--brand-primary)]"
+              className="relative py-1 text-sm font-medium text-[var(--text-secondary)] transition-colors hover:text-[var(--brand-primary)] after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:scale-x-0 after:rounded-full after:bg-[var(--brand-primary)] after:transition-transform hover:after:scale-x-100"
             >
               {item.label}
             </Link>
@@ -72,6 +73,7 @@ export function Navbar() {
         </nav>
 
         <div className="flex items-center gap-2">
+          <ThemeToggle />
           <LocaleSwitcher />
           {user ? (
             <div className="hidden items-center gap-2 sm:flex">
@@ -112,7 +114,7 @@ export function Navbar() {
               key={item.href}
               href={item.href}
               onClick={() => setDrawerOpen(false)}
-              className="rounded-lg px-3 py-2.5 text-sm font-medium text-[var(--text-primary)] hover:bg-slate-100"
+              className="rounded-lg px-3 py-2.5 text-sm font-medium text-[var(--text-primary)] hover:bg-slate-100 dark:hover:bg-slate-800"
             >
               {item.label}
             </Link>
@@ -123,7 +125,7 @@ export function Navbar() {
               <Link
                 href={profileHref}
                 onClick={() => setDrawerOpen(false)}
-                className="rounded-lg px-3 py-2 text-xs font-semibold text-[var(--brand-primary)] hover:bg-slate-100"
+                className="rounded-lg px-3 py-2 text-xs font-semibold text-[var(--brand-primary)] hover:bg-slate-100 dark:hover:bg-slate-800"
               >
                 {user.name || user.email}
               </Link>

@@ -139,7 +139,7 @@ export function TripDetailsView({ tripId, initialData = null }) {
         </div>
 
         {loading && !trip ? (
-          <div className="h-64 animate-pulse rounded-2xl bg-slate-100" />
+          <div className="h-64 animate-pulse rounded-2xl bg-slate-100 dark:bg-slate-800" />
         ) : error && !trip ? (
           <Alert variant="danger">
             <AlertDescription>{error}</AlertDescription>
@@ -311,7 +311,7 @@ export function TripDetailsView({ tripId, initialData = null }) {
       </section>
 
       {step === "SELECT" && trip ? (
-        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-[var(--border-subtle)] bg-white p-3 shadow-lg lg:hidden">
+        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 p-3 shadow-lg backdrop-blur-md lg:hidden">
           <div className="mx-auto flex max-w-[1100px] items-center justify-between gap-3">
             <div>
               <p className="text-xs text-[var(--text-secondary)]">

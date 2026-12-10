@@ -48,7 +48,7 @@ export function BdPhoneInput({
         {required ? <span className="ml-1 text-[var(--status-danger)]">*</span> : null}
       </Label>
       <div className="flex items-stretch">
-        <span className="inline-flex items-center rounded-l-lg border border-r-0 border-[var(--border-subtle)] bg-slate-100 px-3 text-sm font-mono font-medium text-slate-700">
+        <span className="inline-flex items-center rounded-l-lg border border-r-0 border-[var(--border-subtle)] bg-slate-100 px-3 text-sm font-mono font-medium text-[var(--text-secondary)] dark:bg-slate-800">
           +880
         </span>
         <Input

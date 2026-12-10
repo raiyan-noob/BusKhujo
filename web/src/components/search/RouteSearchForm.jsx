@@ -92,7 +92,7 @@ export function RouteSearchForm({
   return (
     <form
       onSubmit={handleSubmit}
-      className="rounded-2xl border border-[var(--border-subtle)] bg-white p-4 shadow-sm sm:p-6"
+      className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 p-4 shadow-lg shadow-slate-900/5 backdrop-blur-md transition-colors dark:shadow-emerald-950/20 sm:p-6"
     >
       {error ? (
         <Alert variant="danger" className="mb-4">
@@ -174,7 +174,7 @@ export function RouteSearchForm({
                 className={`rounded px-1.5 py-0.5 text-[11px] font-medium transition ${
                   date === todayStr
                     ? "bg-[var(--brand-primary)] text-white"
-                    : "bg-slate-100 text-[var(--text-secondary)] hover:bg-slate-200"
+                    : "bg-slate-100 text-[var(--text-secondary)] hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700"
                 }`}
               >
                 {t("search.today")}
@@ -185,7 +185,7 @@ export function RouteSearchForm({
                 className={`rounded px-1.5 py-0.5 text-[11px] font-medium transition ${
                   date === tomorrowStr
                     ? "bg-[var(--brand-primary)] text-white"
-                    : "bg-slate-100 text-[var(--text-secondary)] hover:bg-slate-200"
+                    : "bg-slate-100 text-[var(--text-secondary)] hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700"
                 }`}
               >
                 {t("search.tomorrow")}

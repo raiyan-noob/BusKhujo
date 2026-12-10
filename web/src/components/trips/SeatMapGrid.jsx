@@ -63,13 +63,13 @@ export function SeatMapGrid({
 
   return (
     <div className="space-y-4">
-      <div className="rounded-xl border border-[var(--border-subtle)] bg-white p-3">
+      <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3">
         <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">
           {t("tripDetail.seatLegendTitle")}
         </p>
         <div className="flex flex-wrap gap-3 text-xs">
           <span className="inline-flex items-center gap-1.5">
-            <span className="inline-block h-4 w-4 rounded border border-emerald-600 bg-white" />
+            <span className="inline-block h-4 w-4 rounded border border-emerald-600 bg-[var(--bg-surface)]" />
             {t("seatMap.available")}
           </span>
           <span className="inline-flex items-center gap-1.5">
@@ -117,9 +117,9 @@ export function SeatMapGrid({
       ) : null}
 
       {currentDeck ? (
-        <div className="mx-auto max-w-[340px] rounded-2xl border border-[var(--border-subtle)] bg-slate-50 p-4">
+        <div className="mx-auto max-w-[340px] rounded-2xl border border-[var(--border-subtle)] bg-slate-50 p-4 dark:bg-slate-900/60">
           <div className="mb-3 flex justify-end border-b border-dashed border-[var(--border-subtle)] pb-2">
-            <span className="rounded bg-white px-2.5 py-1 text-xs font-medium text-[var(--text-secondary)] shadow-2xs">
+            <span className="rounded bg-[var(--bg-surface)] px-2.5 py-1 text-xs font-medium text-[var(--text-secondary)] shadow-2xs">
               🛞 {t("fleet.driverLabel")}
             </span>
           </div>

@@ -15,7 +15,7 @@ export function LocaleSwitcher({ className }) {
       role="group"
       aria-label={t("nav.switchLanguage")}
       className={cn(
-        "inline-flex items-center rounded-lg border border-[var(--border-subtle)] bg-slate-50 p-0.5 text-xs font-semibold",
+        "inline-flex items-center rounded-lg border border-[var(--border-subtle)] bg-slate-50 p-0.5 text-xs font-semibold dark:bg-slate-800/80",
         className
       )}
     >
@@ -27,7 +27,7 @@ export function LocaleSwitcher({ className }) {
           "rounded-md px-2.5 py-1.5 transition-colors cursor-pointer",
           locale === LOCALES.EN
             ? "bg-[var(--brand-primary)] text-white"
-            : "text-slate-600 hover:text-slate-900"
+            : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
         )}
       >
         EN
@@ -40,7 +40,7 @@ export function LocaleSwitcher({ className }) {
           "rounded-md px-2.5 py-1.5 transition-colors cursor-pointer",
           locale === LOCALES.BN
             ? "bg-[var(--brand-primary)] text-white"
-            : "text-slate-600 hover:text-slate-900"
+            : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
         )}
       >
         বাং

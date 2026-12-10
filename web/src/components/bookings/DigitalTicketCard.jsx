@@ -80,7 +80,7 @@ export function DigitalTicketCard({ bookingId, initialBooking = null }) {
         </div>
 
         {loading ? (
-          <div className="h-64 animate-pulse rounded-2xl bg-slate-100" />
+          <div className="h-64 animate-pulse rounded-2xl bg-slate-100 dark:bg-slate-800" />
         ) : error ? (
           <Alert variant="danger">
             <AlertDescription>{error}</AlertDescription>
@@ -104,7 +104,7 @@ export function DigitalTicketCard({ bookingId, initialBooking = null }) {
             </div>
 
             <CardContent className="space-y-5 p-5 sm:p-6">
-              <div className="grid gap-4 rounded-xl border border-dashed border-[var(--border-subtle)] bg-slate-50 p-4 sm:grid-cols-[1fr_1fr_auto] sm:items-center">
+              <div className="grid gap-4 rounded-xl border border-dashed border-[var(--border-subtle)] bg-slate-50 p-4 dark:bg-slate-900/60 print:bg-slate-50 sm:grid-cols-[1fr_1fr_auto] sm:items-center">
                 <div>
                   <p className="text-xs text-[var(--text-secondary)]">{t("ticket.pnrLabel")}</p>
                   <p className="font-mono text-lg font-bold text-[var(--text-primary)]">

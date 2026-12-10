@@ -273,7 +273,7 @@ export function OperatorRoutesView() {
 
                   <form
                     onSubmit={(e) => handleAddStop(route.id, e)}
-                    className="grid gap-2 rounded-lg bg-slate-50 p-3 sm:grid-cols-6"
+                    className="grid gap-2 rounded-lg bg-slate-50 p-3 dark:bg-slate-900/60 sm:grid-cols-6"
                   >
                     <Input
                       required
