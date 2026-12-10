@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { PortalContentSkeleton } from "@/components/ui/loading";
 
 /**
  * Admin Users Governance View (search + suspend/reactivate with self-suspension safeguard).
@@ -86,7 +87,7 @@ export function AdminUsersView({ initialUsers = null }) {
       </form>
 
       {loading ? (
-        <p className="text-sm text-[var(--text-secondary)]">{t("common.loading")}</p>
+        <PortalContentSkeleton variant="table" count={4} label={t("common.loading")} />
       ) : users.length === 0 ? (
         <p className="text-sm text-[var(--text-secondary)]">{t("adminOversight.noUsers")}</p>
       ) : (

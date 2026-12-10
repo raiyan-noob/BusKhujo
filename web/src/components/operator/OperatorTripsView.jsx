@@ -13,6 +13,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
+import { PortalContentSkeleton } from "@/components/ui/loading";
 
 /**
  * Operator Trip Scheduler & Upcoming Schedules List (/operator/trips).
@@ -248,7 +249,7 @@ export function OperatorTripsView({
       <div className="space-y-3">
         <h3 className="text-lg font-semibold">{t("trips.upcomingList")}</h3>
         {loading ? (
-          <p className="text-sm text-[var(--text-secondary)]">{t("common.loading")}</p>
+          <PortalContentSkeleton variant="cards" count={3} label={t("common.loading")} />
         ) : trips.length === 0 ? (
           <p className="text-sm text-[var(--text-secondary)]">{t("trips.noTrips")}</p>
         ) : (

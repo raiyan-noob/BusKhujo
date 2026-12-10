@@ -12,6 +12,7 @@ import { HoldCountdownBanner } from "@/components/bookings/HoldCountdownBanner";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { PortalContentSkeleton } from "@/components/ui/loading";
 
 /**
  * Checkout booking review view (`BR-006` non-cancellable acceptance, `৳0` fee summary, active countdown).
@@ -80,7 +81,7 @@ export function CheckoutReviewView({ bookingId, initialBooking = null }) {
         </h1>
 
         {loading ? (
-          <div className="h-48 animate-pulse rounded-2xl bg-slate-100" />
+          <PortalContentSkeleton variant="checkout" label={t("common.loading")} />
         ) : error ? (
           <Alert variant="danger">
             <AlertDescription>{error}</AlertDescription>

@@ -16,6 +16,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs } from "@/components/ui/tabs";
+import { TripDetailsSkeleton } from "@/components/ui/loading";
 
 /**
  * Operator Live Counter Seat Sync & Printable Confirmed Passenger Manifest (`/operator/trips/[tripId]`).
@@ -183,9 +184,7 @@ export function OperatorTripControlView({
       </div>
 
       {loading && !trip ? (
-        <p className="py-10 text-center text-sm text-[var(--text-secondary)]">
-          {t("common.loading")}
-        </p>
+        <TripDetailsSkeleton label={t("common.loading")} />
       ) : trip ? (
         <>
           <Card className="print:border-slate-300 print:shadow-none">

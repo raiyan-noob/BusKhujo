@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { BusLoadingIndicator } from "@/components/ui/loading";
 
 /**
  * Operator onboarding application form (requires signed-in user; submits to POST /api/v1/operators/apply).
@@ -55,8 +56,8 @@ export function ApplyOperatorForm({ user, isLoading = false, initialOperator = u
   if (isLoading) {
     return (
       <Card className="mx-auto w-full max-w-lg">
-        <CardContent className="py-10 text-center text-sm text-[var(--text-secondary)]">
-          {t("common.loading")}
+        <CardContent className="py-6">
+          <BusLoadingIndicator label={t("common.loading")} compact />
         </CardContent>
       </Card>
     );

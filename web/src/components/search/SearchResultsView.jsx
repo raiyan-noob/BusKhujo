@@ -16,6 +16,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
 import { Sheet } from "@/components/ui/sheet";
+import { SearchResultsSkeleton } from "@/components/ui/loading";
 
 function FilterControls({ coachType, setCoachType, windowFilter, setWindowFilter, onClear, t }) {
   return (
@@ -206,14 +207,7 @@ export function SearchResultsView({
                 </AlertDescription>
               </Alert>
             ) : loading ? (
-              <div className="space-y-3" aria-busy="true">
-                {[1, 2, 3].map((n) => (
-                  <div
-                    key={n}
-                    className="h-32 animate-pulse rounded-xl border border-[var(--border-subtle)] bg-slate-100"
-                  />
-                ))}
-              </div>
+              <SearchResultsSkeleton count={3} label={t("common.loading")} />
             ) : trips.length === 0 ? (
               <Card>
                 <CardContent className="space-y-3 py-10 text-center">

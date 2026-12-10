@@ -10,6 +10,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
+import { PortalContentSkeleton } from "@/components/ui/loading";
 
 /**
  * Operator Routes & Ordered Boarding/Dropping Stops Manager (/operator/routes).
@@ -212,7 +213,7 @@ export function OperatorRoutesView() {
       </Card>
 
       {loading ? (
-        <p className="text-sm text-[var(--text-secondary)]">{t("common.loading")}</p>
+        <PortalContentSkeleton variant="cards" count={3} label={t("common.loading")} />
       ) : routes.length === 0 ? (
         <p className="text-sm text-[var(--text-secondary)]">{t("routes.noRoutes")}</p>
       ) : (

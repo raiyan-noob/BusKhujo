@@ -6,6 +6,7 @@ import { useAuth } from "@/components/domain/AuthProvider";
 import { PortalShell } from "@/components/domain/PortalShell";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { BusLoadingIndicator } from "@/components/ui/loading";
 
 /**
  * Role-gated Admin shell wrapping /admin/* routes.
@@ -30,9 +31,7 @@ export function AdminShell({ children }) {
       navItems={navItems}
     >
       {isLoading ? (
-        <p className="py-10 text-center text-sm text-[var(--text-secondary)]">
-          {t("common.loading")}
-        </p>
+        <BusLoadingIndicator label={t("common.loading")} />
       ) : !user ? (
         <Alert variant="warning">
           <AlertTitle>{t("portal.signInRequired")}</AlertTitle>

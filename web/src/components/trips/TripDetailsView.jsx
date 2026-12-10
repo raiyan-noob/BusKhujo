@@ -17,6 +17,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Tabs } from "@/components/ui/tabs";
+import { TripDetailsSkeleton } from "@/components/ui/loading";
 
 /**
  * Trip details view with live seat map, stops & policy tab (Bangla fallback),
@@ -139,7 +140,7 @@ export function TripDetailsView({ tripId, initialData = null }) {
         </div>
 
         {loading && !trip ? (
-          <div className="h-64 animate-pulse rounded-2xl bg-slate-100 dark:bg-slate-800" />
+          <TripDetailsSkeleton label={t("common.loading")} />
         ) : error && !trip ? (
           <Alert variant="danger">
             <AlertDescription>{error}</AlertDescription>

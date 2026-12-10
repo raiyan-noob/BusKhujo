@@ -7,6 +7,7 @@ import { formatLocaleNumber } from "@/lib/formatters";
 import { BdtPrice } from "@/components/domain/BdtPrice";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { PortalContentSkeleton } from "@/components/ui/loading";
 
 /**
  * Platform Analytics View (`/admin/analytics`, `TASK-021`).
@@ -45,7 +46,7 @@ export function AdminAnalyticsView({ initialAnalytics = null }) {
       ) : null}
 
       {loading ? (
-        <p className="text-sm text-[var(--text-secondary)]">{t("common.loading")}</p>
+        <PortalContentSkeleton variant="analytics" label={t("common.loading")} />
       ) : (
         <>
           <div className="grid gap-4 sm:grid-cols-3">

@@ -14,6 +14,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { FadeInUp } from "@/components/ui/motion";
+import { PortalContentSkeleton } from "@/components/ui/loading";
 
 /**
  * Printable single-page Digital E-Ticket (`TC-040`, `TC-050`, zero self-cancel UI per `BR-006`).
@@ -80,7 +81,7 @@ export function DigitalTicketCard({ bookingId, initialBooking = null }) {
         </div>
 
         {loading ? (
-          <div className="h-64 animate-pulse rounded-2xl bg-slate-100 dark:bg-slate-800" />
+          <PortalContentSkeleton variant="ticket" label={t("common.loading")} />
         ) : error ? (
           <Alert variant="danger">
             <AlertDescription>{error}</AlertDescription>

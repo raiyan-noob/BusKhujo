@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { PortalContentSkeleton } from "@/components/ui/loading";
 
 /**
  * Operator Revenue & Seat Utilization Overview (`/operator/revenue`, `TASK-020`).
@@ -165,9 +166,7 @@ export function OperatorRevenueView({ initialReport = null }) {
         </CardHeader>
         <CardContent>
           {loading ? (
-            <p className="py-6 text-center text-sm text-[var(--text-secondary)]">
-              {t("common.loading")}
-            </p>
+            <PortalContentSkeleton variant="table" count={4} label={t("common.loading")} />
           ) : byTrip.length === 0 ? (
             <p className="py-6 text-center text-sm text-[var(--text-secondary)]">
               {t("revenue.noData")}

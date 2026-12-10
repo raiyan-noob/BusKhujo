@@ -14,6 +14,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
 import { Tabs } from "@/components/ui/tabs";
+import { PortalContentSkeleton } from "@/components/ui/loading";
 
 /**
  * Admin Bookings Search & `EXPIRED_PAYMENT_CONFLICT` Manual Refunds Queue (`TASK-021` / `TC-042`).
@@ -116,7 +117,7 @@ export function AdminBookingsView({ initialBookings = null, initialConflicts = n
       {activeTab === "CONFLICTS" ? (
         <div className="space-y-3">
           {loading ? (
-            <p className="text-sm text-[var(--text-secondary)]">{t("common.loading")}</p>
+            <PortalContentSkeleton variant="table" count={4} label={t("common.loading")} />
           ) : conflicts.length === 0 ? (
             <Card>
               <CardContent className="py-8 text-center text-sm text-[var(--text-secondary)]">
@@ -192,7 +193,7 @@ export function AdminBookingsView({ initialBookings = null, initialConflicts = n
           </form>
 
           {loading ? (
-            <p className="text-sm text-[var(--text-secondary)]">{t("common.loading")}</p>
+            <PortalContentSkeleton variant="table" count={4} label={t("common.loading")} />
           ) : bookings.length === 0 ? (
             <p className="text-sm text-[var(--text-secondary)]">
               {t("adminOversight.noBookings")}

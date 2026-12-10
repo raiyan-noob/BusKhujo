@@ -13,6 +13,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
 import { Tabs } from "@/components/ui/tabs";
+import { PortalContentSkeleton } from "@/components/ui/loading";
 
 /**
  * Operator Fleet & Seat Layout Builder (/operator/fleet).
@@ -223,7 +224,9 @@ export function OperatorFleetView({ initialLayouts = null, initialBuses = null }
 
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {loading ? (
-              <p className="text-sm text-[var(--text-secondary)]">{t("common.loading")}</p>
+              <div className="col-span-full">
+                <PortalContentSkeleton variant="cards" count={3} label={t("common.loading")} />
+              </div>
             ) : layouts.length === 0 ? (
               <p className="text-sm text-[var(--text-secondary)]">{t("fleet.noLayouts")}</p>
             ) : (
@@ -318,7 +321,11 @@ export function OperatorFleetView({ initialLayouts = null, initialBuses = null }
           </Card>
 
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {buses.length === 0 ? (
+            {loading ? (
+              <div className="col-span-full">
+                <PortalContentSkeleton variant="cards" count={3} label={t("common.loading")} />
+              </div>
+            ) : buses.length === 0 ? (
               <p className="text-sm text-[var(--text-secondary)]">{t("fleet.noBuses")}</p>
             ) : (
               buses.map((b) => (

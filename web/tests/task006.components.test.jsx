@@ -8,6 +8,12 @@ import { BdtPrice } from "../src/components/domain/BdtPrice.jsx";
 import { BdPhoneInput } from "../src/components/domain/BdPhoneInput.jsx";
 import { ThemeProvider } from "../src/components/domain/ThemeProvider.jsx";
 import { ThemeToggle } from "../src/components/domain/ThemeToggle.jsx";
+import GlobalLoading from "../src/app/loading.jsx";
+import {
+  PortalContentSkeleton,
+  SearchResultsSkeleton,
+  TripDetailsSkeleton,
+} from "../src/components/ui/loading.jsx";
 
 afterEach(() => {
   cleanup();
@@ -118,5 +124,24 @@ describe("TASK-006: LocaleSwitcher & BdPhoneInput component behavior", () => {
     await user.click(toggleToLight);
     expect(document.documentElement.classList.contains("dark")).toBe(false);
     expect(window.localStorage.getItem("buskhujo_theme")).toBe("light");
+  });
+
+  it("renders accessible GlobalLoading and skeleton variants across all loading states", () => {
+    render(<GlobalLoading />);
+    const statuses = screen.getAllByRole("status");
+    expect(statuses.length).toBeGreaterThanOrEqual(1);
+    expect(statuses[0]).toHaveAttribute("aria-busy", "true");
+    cleanup();
+
+    render(
+      <div>
+        <SearchResultsSkeleton count={2} label="Searching trips" />
+        <TripDetailsSkeleton label="Loading seat map" />
+        <PortalContentSkeleton variant="analytics" label="Loading analytics" />
+        <PortalContentSkeleton variant="table" label="Loading table" />
+        <PortalContentSkeleton variant="checkout" label="Loading checkout" />
+      </div>
+    );
+    expect(screen.getAllByRole("status")).toHaveLength(5);
   });
 });

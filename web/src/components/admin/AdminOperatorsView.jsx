@@ -13,6 +13,7 @@ import { Dialog } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs } from "@/components/ui/tabs";
+import { PortalContentSkeleton } from "@/components/ui/loading";
 
 const STATUS_BADGE = {
   PENDING: "warning",
@@ -139,7 +140,7 @@ export function AdminOperatorsView({ initialOperators = null }) {
       ) : null}
 
       {loading ? (
-        <p className="py-8 text-sm text-[var(--text-secondary)]">{t("common.loading")}</p>
+        <PortalContentSkeleton variant="cards" count={3} label={t("common.loading")} />
       ) : visibleOperators.length === 0 ? (
         <Card>
           <CardContent className="py-8 text-center text-sm text-[var(--text-secondary)]">

@@ -18,6 +18,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
 import { Tabs } from "@/components/ui/tabs";
+import { PortalContentSkeleton } from "@/components/ui/loading";
 
 /**
  * Passenger `My Bookings` & Profile Dashboard (`TASK-018`, zero self-cancellation per `BR-006`).
@@ -151,7 +152,7 @@ export function PassengerDashboardView({ initialBookings = null }) {
         />
 
         {loading ? (
-          <div className="h-40 animate-pulse rounded-2xl bg-slate-100" />
+          <PortalContentSkeleton variant="cards" count={3} label={t("common.loading")} />
         ) : visibleList.length === 0 ? (
           <Card>
             <CardContent className="py-10 text-center text-sm text-[var(--text-secondary)]">

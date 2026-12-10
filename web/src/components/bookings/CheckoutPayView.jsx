@@ -12,6 +12,7 @@ import { HoldCountdownBanner } from "@/components/bookings/HoldCountdownBanner";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { PortalContentSkeleton } from "@/components/ui/loading";
 
 /**
  * Frontend-only Payment Screen (`TASK-018` / `TASK-015` manual SSLCommerz integration point).
@@ -102,7 +103,7 @@ export function CheckoutPayView({ bookingId, initialBooking = null }) {
         </h1>
 
         {loading ? (
-          <div className="h-48 animate-pulse rounded-2xl bg-slate-100 dark:bg-slate-800" />
+          <PortalContentSkeleton variant="checkout" label={t("common.loading")} />
         ) : booking ? (
           <>
             <HoldCountdownBanner

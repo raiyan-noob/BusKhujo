@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { PortalContentSkeleton } from "@/components/ui/loading";
 
 /**
  * Admin Standardized Bangladesh Intercity Hub Manager (/admin/locations).
@@ -152,7 +153,7 @@ export function AdminLocationsView({ initialLocations = null }) {
       </Card>
 
       {loading ? (
-        <p className="text-sm text-[var(--text-secondary)]">{t("common.loading")}</p>
+        <PortalContentSkeleton variant="table" count={6} label={t("common.loading")} />
       ) : (
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {locations.map((loc) => (
