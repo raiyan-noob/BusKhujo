@@ -24,7 +24,7 @@
 - [x] `TASK-016` — Frontend Search Home, Results, Filters & Sort (`/`, `/search`) *(Completed: `2026-12-07`)*
 - [x] `TASK-017` — Frontend Trip Details, `SeatMapGrid` & Auth-Preserving Flow (`/trips/[tripId]`) *(Completed: `2026-12-07`)*
 - [x] `TASK-018` — Frontend Checkout, Pay UI, Digital E-Ticket & `My Bookings` *(Frontend completed `2026-12-07` — live pay redirect awaits manual SSLCommerz wiring)*
-- [ ] `TASK-019` — Backend & Frontend Operator Counter Seat Sync & Manifest
+- [x] `TASK-019` — Backend & Frontend Operator Counter Seat Sync & Manifest *(Completed: `2026-12-10`)*
 - [ ] `TASK-020` — Backend & Frontend Operator Revenue Overview (`/operator/revenue`)
 - [ ] `TASK-021` — Backend & Frontend Admin Oversight, Conflict Queue, Users & Analytics
 - [ ] `TASK-022` — Full Security, Concurrency & Cross-Browser Responsive Verification
@@ -213,7 +213,8 @@
 
 ## Milestone M4: Operator Operations, Counter Sync & Admin Oversight
 
-### `TASK-019` — Backend & Frontend Operator Counter Seat Sync & Manifest
+### ✅ `TASK-019` — Backend & Frontend Operator Counter Seat Sync & Manifest
+- **Status:** ✅ Done (`2026-12-10`)
 - **Priority / Milestone:** `P1` / `M4`
 - **Description:** Implement `PATCH /api/v1/operator/trips/:tripId/seats/block` & `unblock` (atomic transaction rejecting active online `LOCKED`/`BOOKED` seats with `409`), `GET /operator/trips/:tripId/manifest`, and `/operator/trips/[tripId]` live seat control + printable manifest UI.
 - **Dependencies:** `TASK-012`, `TASK-014`
