@@ -19,9 +19,11 @@ import {
 import { createOperatorFleetRouter } from "./modules/fleet/fleet.routes.js";
 import { createOperatorRoutesRouter } from "./modules/routes/routes.routes.js";
 import { createOperatorTripsRouter } from "./modules/trips/operatorTrips.routes.js";
+import { createOperatorRevenueRouter } from "./modules/trips/operatorRevenue.routes.js";
 import { createPublicTripsRouter } from "./modules/trips/publicTrips.routes.js";
 import { createBookingsRouter } from "./modules/bookings/bookings.routes.js";
 import { createPaymentsRouter } from "./modules/payments/payments.routes.js";
+import { createAdminOversightRouter } from "./modules/admin/adminOversight.routes.js";
 import { formatDhakaIso } from "./utils/dhakaTime.js";
 
 /**
@@ -147,8 +149,25 @@ export function createApp({
       })
     );
     app.use(
+      "/api/v1/admin",
+      createAdminOversightRouter({
+        db,
+        client,
+        requireAuth: authMiddlewares.requireAuth,
+        requireRole: authMiddlewares.requireRole,
+      })
+    );
+    app.use(
       "/api/v1/operator",
       createOperatorFleetRouter({
+        db,
+        requireAuth: authMiddlewares.requireAuth,
+        requireApprovedOperator: authMiddlewares.requireApprovedOperator,
+      })
+    );
+    app.use(
+      "/api/v1/operator/revenue",
+      createOperatorRevenueRouter({
         db,
         requireAuth: authMiddlewares.requireAuth,
         requireApprovedOperator: authMiddlewares.requireApprovedOperator,
