@@ -30,6 +30,16 @@ export function createAuth({ db, client = undefined, env }) {
       minPasswordLength: 8,
       maxPasswordLength: 128,
     },
+    ...(env.googleClientId && env.googleClientSecret
+      ? {
+          socialProviders: {
+            google: {
+              clientId: env.googleClientId,
+              clientSecret: env.googleClientSecret,
+            },
+          },
+        }
+      : {}),
     user: {
       modelName: "users",
       additionalFields: {
@@ -69,9 +79,23 @@ export function createAuth({ db, client = undefined, env }) {
     databaseHooks: {
       user: {
         create: {
-          before: async (user) => {
-            const normalizedPhone = tryNormalizeBdPhone(user.phone);
-            if (!normalizedPhone) {
+          before: async (user, context) => {
+            const hasRawPhone =
+              typeof user.phone === "string" ? user.phone.trim().length > 0 : Boolean(user.phone);
+            const isOAuthCallback =
+              typeof context?.path === "string" &&
+              (context.path.startsWith("/callback/") ||
+                context.path.startsWith("/oauth2/callback/"));
+
+            let normalizedPhone = null;
+            if (hasRawPhone) {
+              normalizedPhone = tryNormalizeBdPhone(user.phone);
+              if (!normalizedPhone) {
+                throw new APIError("BAD_REQUEST", {
+                  message: "Valid Bangladeshi mobile number (+8801[3-9]XXXXXXXX) is required",
+                });
+              }
+            } else if (!isOAuthCallback) {
               throw new APIError("BAD_REQUEST", {
                 message: "Valid Bangladeshi mobile number (+8801[3-9]XXXXXXXX) is required",
               });

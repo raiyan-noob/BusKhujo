@@ -22,6 +22,28 @@ export const authClient = {
     return unwrapBetterAuthResult(res, "Sign in failed");
   },
 
+  async signInWithGoogle({ callbackURL = "/", errorCallbackURL = "/auth/login" } = {}) {
+    const res = await betterAuthClient.signIn.social({
+      provider: "google",
+      callbackURL,
+      errorCallbackURL,
+    });
+    if (res?.error) {
+      const status = res.error.status || 400;
+      const code = res.error.code || "AUTH_ERROR";
+      const message =
+        status === 404 || /provider not found/i.test(res.error.message || "")
+          ? "Google sign-in is not configured on this server yet (set GOOGLE_CLIENT_ID & GOOGLE_CLIENT_SECRET in server/.env)."
+          : res.error.message || "Google sign in failed";
+      throw new ApiError(message, {
+        status,
+        code,
+        details: res.error,
+      });
+    }
+    return res?.data ?? res;
+  },
+
   async signUpWithEmail({ name, email, password, phone, preferredLocale = "en" }) {
     const res = await betterAuthClient.signUp.email({
       name,

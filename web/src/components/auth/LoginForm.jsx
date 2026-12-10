@@ -11,6 +11,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { FadeInUp } from "@/components/ui/motion";
+import { GoogleSignInSection } from "@/components/auth/GoogleSignInButton";
 
 /**
  * Reusable sign-in form with open-redirect protection (THREAT-01 / TC-045).
@@ -64,14 +65,21 @@ export function LoginForm({ rawRedirect = "/", onSuccessRedirect, onAfterLogin }
         <CardTitle>{t("auth.loginTitle")}</CardTitle>
         <CardDescription>{t("auth.loginSubtitle")}</CardDescription>
       </CardHeader>
-      <CardContent>
-        <form onSubmit={handleSubmit} className="space-y-4">
-          {error ? (
-            <Alert variant="danger">
-              <AlertDescription>{error}</AlertDescription>
-            </Alert>
-          ) : null}
+      <CardContent className="space-y-4">
+        {error ? (
+          <Alert variant="danger">
+            <AlertDescription>{error}</AlertDescription>
+          </Alert>
+        ) : null}
 
+        <GoogleSignInSection
+          callbackURL={safeRedirect}
+          errorCallbackURL="/auth/login"
+          disabled={submitting}
+          onError={setError}
+        />
+
+        <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-1.5">
             <Label htmlFor="login-email">{t("auth.email")}</Label>
             <Input

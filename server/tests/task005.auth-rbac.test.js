@@ -219,4 +219,61 @@ describe("TASK-005: BetterAuth signup, cookies, BD phone & RBAC (TC-009, TC-010,
     expect(suspendedRes.status).toBe(403);
     expect(suspendedRes.body.error.code).toBe("ACCOUNT_SUSPENDED");
   });
+
+  it("wires Google OAuth socialProvider when configured and allows phone:null only for OAuth callbacks", async () => {
+    const googleAuth = createAuth({
+      db,
+      client,
+      env: {
+        ...env,
+        googleClientId: "test-google-client-id",
+        googleClientSecret: "test-google-client-secret",
+      },
+    });
+    const googleApp = createApp({ env, db, auth: googleAuth });
+
+    const res = await request(googleApp).post("/api/auth/sign-in/social").send({
+      provider: "google",
+      callbackURL: "/",
+      errorCallbackURL: "/auth/login",
+    });
+
+    expect(res.status).toBe(200);
+    expect(res.body.url).toContain("accounts.google.com");
+    expect(decodeURIComponent(res.body.url)).toContain("/api/auth/callback/google");
+
+    const createBeforeHook = googleAuth.options.databaseHooks.user.create.before;
+
+    await expect(
+      createBeforeHook({ email: "email@test.com", name: "Email User" }, { path: "/sign-up/email" })
+    ).rejects.toThrow(/Bangladeshi mobile number/i);
+
+    const oauthResult = await createBeforeHook(
+      { email: "googleuser@test.com", name: "Google User" },
+      { path: "/callback/:id" }
+    );
+    expect(oauthResult.data.phone).toBeNull();
+    expect(oauthResult.data.role).toBe("PASSENGER");
+
+    // Verify phone: null satisfies users collection $jsonSchema & partial unique index
+    const insert1 = await db.collection("users").insertOne({
+      ...oauthResult.data,
+      emailVerified: true,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    });
+    const insert2 = await db.collection("users").insertOne({
+      email: "googleuser2@test.com",
+      name: "Google User Two",
+      phone: null,
+      role: "PASSENGER",
+      preferredLocale: "en",
+      status: "ACTIVE",
+      emailVerified: true,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    });
+    expect(insert1.insertedId).toBeTruthy();
+    expect(insert2.insertedId).toBeTruthy();
+  });
 });

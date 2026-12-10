@@ -251,4 +251,50 @@ describe("TASK-007: Login, Register & Apply-Operator components (TC-045)", () =>
     });
     expect(screen.queryByRole("link", { name: "My Bookings" })).not.toBeInTheDocument();
   });
+
+  it("triggers BetterAuth Google sign-in from LoginForm and RegisterForm (routing operators to apply-operator)", async () => {
+    const user = userEvent.setup();
+    const googleSpy = vi
+      .spyOn(authClient, "signInWithGoogle")
+      .mockResolvedValue({ url: "https://accounts.google.com/o/oauth2/v2/auth", redirect: true });
+
+    render(
+      <LocaleProvider initialLocale="en">
+        <LoginForm rawRedirect="/trips/abc" />
+      </LocaleProvider>
+    );
+
+    await user.click(screen.getByRole("button", { name: /Continue with Google/i }));
+    await waitFor(() => {
+      expect(googleSpy).toHaveBeenCalledWith({
+        callbackURL: "/trips/abc",
+        errorCallbackURL: "/auth/login",
+      });
+    });
+
+    cleanup();
+    googleSpy.mockClear();
+
+    render(
+      <LocaleProvider initialLocale="en">
+        <RegisterForm rawRedirect="/" />
+      </LocaleProvider>
+    );
+
+    const passengerTab = screen.getByRole("tab", { name: "Customer (Passenger)" });
+    const operatorTab = screen.getByRole("tab", { name: "Bus Operator" });
+    expect(passengerTab).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByText(/Book intercity seats, lock holds/i)).toBeInTheDocument();
+
+    await user.click(operatorTab);
+    expect(operatorTab).toHaveAttribute("aria-selected", "true");
+
+    await user.click(screen.getByRole("button", { name: /Continue with Google/i }));
+    await waitFor(() => {
+      expect(googleSpy).toHaveBeenCalledWith({
+        callbackURL: "/auth/apply-operator",
+        errorCallbackURL: "/auth/register",
+      });
+    });
+  });
 });

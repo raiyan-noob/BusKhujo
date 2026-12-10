@@ -167,6 +167,8 @@ export function loadEnv(rawEnv = process.env) {
     holdTtlSeconds,
     maxSeatsPerBooking,
     maxActiveHoldsPerUser,
+    googleClientId: (rawEnv.GOOGLE_CLIENT_ID || "").trim(),
+    googleClientSecret: (rawEnv.GOOGLE_CLIENT_SECRET || "").trim(),
     seedAdminEmail: (rawEnv.SEED_ADMIN_EMAIL || "").trim(),
     seedAdminPassword: rawEnv.SEED_ADMIN_PASSWORD || "",
     seedAdminPhone: (rawEnv.SEED_ADMIN_PHONE || "").trim(),

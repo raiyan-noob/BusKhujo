@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
+import { Bus, User } from "lucide-react";
 import { useLocale } from "@/i18n/LocaleProvider";
 import { authClient } from "@/lib/authClient";
 import { normalizeBdPhone, sanitizeRedirectPath } from "@/lib/validators";
@@ -13,7 +14,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { FadeInUp } from "@/components/ui/motion";
-import { Tabs } from "@/components/ui/tabs";
+import { GoogleSignInSection } from "@/components/auth/GoogleSignInButton";
 
 /**
  * Unified Registration Form allowing sign-up as Customer (Passenger) or Bus Operator.
@@ -129,26 +130,82 @@ export function RegisterForm({
 
   return (
     <FadeInUp>
-      <Card className="mx-auto w-full max-w-md shadow-sm">
-        <CardHeader>
+      <Card className="mx-auto w-full max-w-lg shadow-sm">
+        <CardHeader className="pb-4">
         <CardTitle>{t("auth.registerTitle")}</CardTitle>
         <CardDescription>{t("auth.registerSubtitle")}</CardDescription>
       </CardHeader>
-      <CardContent>
-        <div className="mb-4 space-y-1.5">
-          <Label>{t("auth.accountTypeLabel")}</Label>
-          <Tabs
-            value={accountType}
-            onValueChange={(nextType) => {
-              setAccountType(nextType);
-              setError("");
-            }}
-            items={[
-              { value: "PASSENGER", label: t("auth.accountPassenger") },
-              { value: "OPERATOR", label: t("auth.accountOperator") },
-            ]}
-          />
+      <CardContent className="space-y-5">
+        <div className="space-y-2.5">
+          <Label className="block text-sm font-semibold text-[var(--text-primary)]">
+            {t("auth.accountTypeLabel")}
+          </Label>
+          <div
+            role="tablist"
+            aria-label={t("auth.accountTypeLabel")}
+            className="grid grid-cols-1 gap-3 sm:grid-cols-2"
+          >
+            {[
+              {
+                value: "PASSENGER",
+                label: t("auth.accountPassenger"),
+                description: t("auth.accountPassengerDesc"),
+                Icon: User,
+              },
+              {
+                value: "OPERATOR",
+                label: t("auth.accountOperator"),
+                description: t("auth.accountOperatorDesc"),
+                Icon: Bus,
+              },
+            ].map(({ value, label, description, Icon }) => {
+              const selected = accountType === value;
+              return (
+                <motion.button
+                  key={value}
+                  type="button"
+                  role="tab"
+                  aria-label={label}
+                  aria-selected={selected}
+                  whileHover={{ y: -2 }}
+                  whileTap={{ scale: 0.99 }}
+                  onClick={() => {
+                    setAccountType(value);
+                    setError("");
+                  }}
+                  className={`flex cursor-pointer flex-col items-start gap-2 rounded-xl border p-4 text-left transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)] ${
+                    selected
+                      ? "border-[var(--brand-primary)] bg-emerald-500/10 ring-2 ring-[var(--brand-primary)]/20 shadow-sm"
+                      : "border-[var(--border-default)] bg-[var(--surface-muted)]/60 hover:border-[var(--brand-primary)]/50 hover:bg-[var(--surface-card)]"
+                  }`}
+                >
+                  <div className="flex items-center gap-2.5">
+                    <span
+                      className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition-colors ${
+                        selected
+                          ? "bg-[var(--brand-primary)] text-white"
+                          : "bg-[var(--surface-card)] text-[var(--text-secondary)] border border-[var(--border-default)]"
+                      }`}
+                    >
+                      <Icon className="h-4 w-4" aria-hidden="true" />
+                    </span>
+                    <span className="text-sm font-semibold text-[var(--text-primary)]">{label}</span>
+                  </div>
+                  <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
+                    {description}
+                  </p>
+                </motion.button>
+              );
+            })}
+          </div>
         </div>
+
+        <GoogleSignInSection
+          callbackURL={isOperatorSignup ? "/auth/apply-operator" : safeRedirect}
+          errorCallbackURL="/auth/register"
+          disabled={submitting || accountCreated}
+          onError={setError}
+        />
 
         <form onSubmit={handleSubmit} className="space-y-4">
           {error ? (
