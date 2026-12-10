@@ -6,6 +6,11 @@ import {
   getOperatorTripDetail,
   listOperatorTrips,
 } from "./tripWrite.service.js";
+import {
+  blockOperatorSeats,
+  getOperatorTripManifest,
+  unblockOperatorSeats,
+} from "./counterSync.service.js";
 
 const TIME_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/;
 
@@ -37,6 +42,21 @@ const cancelTripSchema = {
   params: v.object({ tripId: v.objectId() }),
   body: v.object({
     confirmWithBookings: v.boolean({ required: false, defaultValue: false }),
+  }),
+};
+
+const blockSeatsSchema = {
+  params: v.object({ tripId: v.objectId() }),
+  body: v.object({
+    seatCodes: v.array(v.string({ min: 1, max: 16 }), { min: 1, max: 60 }),
+    reason: v.string({ required: false, nullable: true, max: 160 }),
+  }),
+};
+
+const unblockSeatsSchema = {
+  params: v.object({ tripId: v.objectId() }),
+  body: v.object({
+    seatCodes: v.array(v.string({ min: 1, max: 16 }), { min: 1, max: 60 }),
   }),
 };
 
@@ -91,6 +111,69 @@ export function createOperatorTripsRouter({ db, client, requireAuth, requireAppr
           ipAddress: req.ip,
           requestId: req.requestId,
         }
+      );
+      res.status(200).json({ ok: true, ...result });
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  router.patch(
+    "/:tripId/seats/block",
+    validateRequest(blockSeatsSchema),
+    async (req, res, next) => {
+      try {
+        const result = await blockOperatorSeats(
+          db,
+          client,
+          req.operator._id,
+          req.validated.params.tripId,
+          req.validated.body,
+          {
+            userId: req.user.id,
+            role: req.user.role,
+            ipAddress: req.ip,
+            requestId: req.requestId,
+          }
+        );
+        res.status(200).json({ ok: true, ...result });
+      } catch (err) {
+        next(err);
+      }
+    }
+  );
+
+  router.patch(
+    "/:tripId/seats/unblock",
+    validateRequest(unblockSeatsSchema),
+    async (req, res, next) => {
+      try {
+        const result = await unblockOperatorSeats(
+          db,
+          client,
+          req.operator._id,
+          req.validated.params.tripId,
+          req.validated.body,
+          {
+            userId: req.user.id,
+            role: req.user.role,
+            ipAddress: req.ip,
+            requestId: req.requestId,
+          }
+        );
+        res.status(200).json({ ok: true, ...result });
+      } catch (err) {
+        next(err);
+      }
+    }
+  );
+
+  router.get("/:tripId/manifest", validateRequest(tripParamsSchema), async (req, res, next) => {
+    try {
+      const result = await getOperatorTripManifest(
+        db,
+        req.operator._id,
+        req.validated.params.tripId
       );
       res.status(200).json({ ok: true, ...result });
     } catch (err) {

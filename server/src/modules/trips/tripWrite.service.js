@@ -293,16 +293,55 @@ export async function getOperatorTripDetail(db, operatorId, tripId) {
     throw new AppError("Trip not found", { statusCode: 404, code: "TRIP_NOT_FOUND" });
   }
 
-  const seats = await db
-    .collection("trip_seat_inventory")
-    .find({ tripId: tripObjectId })
-    .sort({ deckCode: 1, rowNum: 1, colNum: 1 })
-    .toArray();
+  const [seats, route, bus] = await Promise.all([
+    db
+      .collection("trip_seat_inventory")
+      .find({ tripId: tripObjectId })
+      .sort({ deckCode: 1, rowNum: 1, colNum: 1 })
+      .toArray(),
+    db.collection("routes").findOne({ _id: trip.routeId }),
+    db.collection("buses").findOne({ _id: trip.busId }),
+  ]);
+
+  const [origin, dest] = route
+    ? await Promise.all([
+        db.collection("locations").findOne({ _id: route.originLocationId }),
+        db.collection("locations").findOne({ _id: route.destinationLocationId }),
+      ])
+    : [null, null];
 
   const now = new Date();
+  const projectedSeats = seats.map((s) => projectSeatState(s, now));
+  const counts = { available: 0, locked: 0, booked: 0, blocked: 0 };
+  for (const s of projectedSeats) {
+    if (s.status === "AVAILABLE") counts.available += 1;
+    else if (s.status === "LOCKED") counts.locked += 1;
+    else if (s.status === "BOOKED") counts.booked += 1;
+    else if (s.status === "BLOCKED") counts.blocked += 1;
+  }
+
   return {
-    trip: projectTrip(trip),
-    seats: seats.map((s) => projectSeatState(s, now)),
+    trip: {
+      ...projectTrip(trip, counts),
+      routeSummary: route
+        ? {
+            routeCode: route.routeCode,
+            originNameEn: origin?.nameEn || "",
+            originNameBn: origin?.nameBn || origin?.nameEn || "",
+            destinationNameEn: dest?.nameEn || "",
+            destinationNameBn: dest?.nameBn || dest?.nameEn || "",
+          }
+        : null,
+      busSummary: bus
+        ? {
+            coachNumber: bus.coachNumber,
+            titleEn: bus.titleEn,
+            titleBn: bus.titleBn ?? null,
+            coachType: bus.coachType,
+          }
+        : null,
+    },
+    seats: projectedSeats,
   };
 }
 
