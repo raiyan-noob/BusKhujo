@@ -47,7 +47,7 @@ function projectOperator(doc) {
   };
 }
 
-export async function applyAsOperator(db, user, payload, actorCtx) {
+export async function applyAsOperator(db, client, user, payload, actorCtx) {
   if (user.role === ROLES.ADMIN) {
     throw new AppError("Administrator accounts cannot apply as operators", {
       statusCode: 400,
@@ -56,50 +56,74 @@ export async function applyAsOperator(db, user, payload, actorCtx) {
   }
 
   const ownerCandidates = buildUserIdCandidates(user.id);
-  const existing = await db.collection("operators").findOne({
-    ownerUserId: { $in: ownerCandidates },
-  });
-  if (existing) {
-    throw new AppError("An operator profile already exists for this account", {
-      statusCode: 409,
-      code: "OPERATOR_ALREADY_EXISTS",
-    });
-  }
 
-  const now = new Date();
-  const slug = await generateUniqueOperatorSlug(db, payload.nameEn);
-  const doc = {
-    ownerUserId: String(user.id),
-    nameEn: payload.nameEn,
-    nameBn: payload.nameBn ?? null,
-    slug,
-    contactPhone: payload.contactPhone,
-    tradeLicenseNo: payload.tradeLicenseNo ?? null,
-    approvalStatus: "PENDING",
-    approvedByAdminId: null,
-    approvedAt: null,
-    createdAt: now,
-    updatedAt: now,
+  const runApply = async (session = undefined) => {
+    const existing = await db.collection("operators").findOne(
+      {
+        ownerUserId: { $in: ownerCandidates },
+      },
+      { session }
+    );
+    if (existing) {
+      throw new AppError("An operator profile already exists for this account", {
+        statusCode: 409,
+        code: "OPERATOR_ALREADY_EXISTS",
+      });
+    }
+
+    const now = new Date();
+    const slug = await generateUniqueOperatorSlug(db, payload.nameEn, session);
+    const doc = {
+      ownerUserId: String(user.id),
+      nameEn: payload.nameEn,
+      nameBn: payload.nameBn ?? null,
+      slug,
+      contactPhone: payload.contactPhone,
+      tradeLicenseNo: payload.tradeLicenseNo ?? null,
+      approvalStatus: "PENDING",
+      approvedByAdminId: null,
+      approvedAt: null,
+      createdAt: now,
+      updatedAt: now,
+    };
+
+    const result = await db.collection("operators").insertOne(doc, { session });
+
+    // Sync users.role to OPERATOR immediately on operator signup/application while approval remains PENDING
+    await db.collection("users").updateOne(
+      { _id: { $in: ownerCandidates } },
+      { $set: { role: ROLES.OPERATOR, updatedAt: now } },
+      { session }
+    );
+
+    await writeAuditLog(
+      db,
+      {
+        actorUserId: actorCtx.userId,
+        actorRole: ROLES.OPERATOR,
+        entityType: "OPERATOR",
+        entityId: result.insertedId,
+        action: "OPERATOR_APPLIED",
+        afterState: {
+          nameEn: doc.nameEn,
+          slug: doc.slug,
+          contactPhone: doc.contactPhone,
+          approvalStatus: doc.approvalStatus,
+          userRole: ROLES.OPERATOR,
+        },
+        ipAddress: actorCtx.ipAddress,
+        requestId: actorCtx.requestId,
+      },
+      { session }
+    );
+
+    return projectOperator({ _id: result.insertedId, ...doc });
   };
 
-  const result = await db.collection("operators").insertOne(doc);
-  await writeAuditLog(db, {
-    actorUserId: actorCtx.userId,
-    actorRole: actorCtx.role,
-    entityType: "OPERATOR",
-    entityId: result.insertedId,
-    action: "OPERATOR_APPLIED",
-    afterState: {
-      nameEn: doc.nameEn,
-      slug: doc.slug,
-      contactPhone: doc.contactPhone,
-      approvalStatus: doc.approvalStatus,
-    },
-    ipAddress: actorCtx.ipAddress,
-    requestId: actorCtx.requestId,
-  });
-
-  return projectOperator({ _id: result.insertedId, ...doc });
+  if (client) {
+    return withTransaction(client, async (session) => runApply(session));
+  }
+  return runApply(undefined);
 }
 
 export async function getMyOperatorProfile(db, user) {

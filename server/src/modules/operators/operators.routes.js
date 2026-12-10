@@ -43,14 +43,14 @@ const adminCreateOperatorSchema = {
   }),
 };
 
-export function createOperatorsRouter({ db, requireAuth }) {
+export function createOperatorsRouter({ db, client = null, requireAuth }) {
   const router = express.Router();
 
   router.use(requireAuth);
 
   router.post("/apply", validateRequest(applyOperatorSchema), async (req, res, next) => {
     try {
-      const operator = await applyAsOperator(db, req.user, req.validated.body, {
+      const operator = await applyAsOperator(db, client, req.user, req.validated.body, {
         userId: req.user.id,
         role: req.user.role,
         ipAddress: req.ip,

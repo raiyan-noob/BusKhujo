@@ -150,12 +150,20 @@ describe("TASK-008: Locations & Operator Onboarding/Approval APIs (TC-012..TC-01
     expect(applyRes.body.operator.contactPhone).toBe("+8801812345678");
     const operatorId = applyRes.body.operator.id;
 
+    // Applying as operator immediately syncs users.role to OPERATOR while approvalStatus stays PENDING
+    const pendingOwnerUser = await db.collection("users").findOne({ email: "owner@greenbangla.test" });
+    expect(pendingOwnerUser.role).toBe("OPERATOR");
+
     // Duplicate application rejected
     const dupRes = await opAgent.post("/api/v1/operators/apply").send({
       nameEn: "Duplicate Co",
       contactPhone: "01812345678",
     });
     expect(dupRes.status).toBe(409);
+
+    // Operators cannot access passenger booking routes (matches UI hiding My Bookings for operators)
+    const opMyBookings = await opAgent.get("/api/v1/bookings/my");
+    expect(opMyBookings.status).toBe(403);
 
     // TC-012: PENDING operator blocked from supply routes
     const blockedCoach = await opAgent.post("/api/v1/_test/operator-coaches").send({});

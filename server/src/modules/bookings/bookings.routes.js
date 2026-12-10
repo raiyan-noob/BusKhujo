@@ -1,5 +1,6 @@
 import express from "express";
 import rateLimit from "express-rate-limit";
+import { ROLES } from "../../config/constants.js";
 import { v, validateRequest } from "../../middlewares/validate.js";
 import { getBookingById, holdSeats, listMyBookings } from "./bookings.service.js";
 
@@ -56,8 +57,11 @@ const bookingIdParamsSchema = {
  *   requireAuth: import("express").RequestHandler,
  * }} deps
  */
-export function createBookingsRouter({ db, client, env, requireAuth }) {
+export function createBookingsRouter({ db, client, env, requireAuth, requireRole }) {
   const router = express.Router();
+  const requirePassenger = requireRole
+    ? requireRole(ROLES.PASSENGER)
+    : (_req, _res, next) => next();
 
   const holdLimiter = rateLimit({
     windowMs: 60 * 1000,
@@ -76,6 +80,7 @@ export function createBookingsRouter({ db, client, env, requireAuth }) {
   router.post(
     "/hold",
     requireAuth,
+    requirePassenger,
     holdLimiter,
     validateRequest(holdSeatsSchema),
     async (req, res, next) => {
@@ -91,18 +96,25 @@ export function createBookingsRouter({ db, client, env, requireAuth }) {
     }
   );
 
-  router.get("/my", requireAuth, validateRequest(listMyBookingsSchema), async (req, res, next) => {
-    try {
-      const bookings = await listMyBookings(db, req.user, req.validated.query);
-      res.status(200).json({ ok: true, bookings });
-    } catch (err) {
-      next(err);
+  router.get(
+    "/my",
+    requireAuth,
+    requirePassenger,
+    validateRequest(listMyBookingsSchema),
+    async (req, res, next) => {
+      try {
+        const bookings = await listMyBookings(db, req.user, req.validated.query);
+        res.status(200).json({ ok: true, bookings });
+      } catch (err) {
+        next(err);
+      }
     }
-  });
+  );
 
   router.get(
     "/:id",
     requireAuth,
+    requirePassenger,
     validateRequest(bookingIdParamsSchema),
     async (req, res, next) => {
       try {

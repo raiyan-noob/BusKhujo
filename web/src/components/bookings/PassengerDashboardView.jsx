@@ -24,7 +24,7 @@ import { Tabs } from "@/components/ui/tabs";
  */
 export function PassengerDashboardView({ initialBookings = null }) {
   const { locale, setLocale, t } = useLocale();
-  const { user, isLoading: authLoading, refreshSession } = useAuth();
+  const { user, operatorProfile, isLoading: authLoading, refreshSession } = useAuth();
   const router = useRouter();
 
   const [bookings, setBookings] = useState(Array.isArray(initialBookings) ? initialBookings : []);
@@ -55,6 +55,14 @@ export function PassengerDashboardView({ initialBookings = null }) {
       router.replace("/auth/login?redirect=/dashboard");
       return;
     }
+    if (user.role === "ADMIN") {
+      router.replace("/admin");
+      return;
+    }
+    if (user.role === "OPERATOR" || Boolean(operatorProfile)) {
+      router.replace("/operator");
+      return;
+    }
 
     let active = true;
     setLoading(true);
@@ -72,7 +80,7 @@ export function PassengerDashboardView({ initialBookings = null }) {
     return () => {
       active = false;
     };
-  }, [initialBookings, authLoading, user, router, t]);
+  }, [initialBookings, authLoading, user, operatorProfile, router, t]);
 
   async function handleSaveProfile(event) {
     event.preventDefault();

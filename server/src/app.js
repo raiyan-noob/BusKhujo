@@ -128,7 +128,7 @@ export function createApp({
     app.use("/api/v1/users", createProfileRouter({ db, requireAuth: authMiddlewares.requireAuth }));
     app.use(
       "/api/v1/operators",
-      createOperatorsRouter({ db, requireAuth: authMiddlewares.requireAuth })
+      createOperatorsRouter({ db, client, requireAuth: authMiddlewares.requireAuth })
     );
     app.use(
       "/api/v1/admin/locations",
@@ -198,6 +198,7 @@ export function createApp({
         client,
         env,
         requireAuth: authMiddlewares.requireAuth,
+        requireRole: authMiddlewares.requireRole,
       })
     );
     app.use(
