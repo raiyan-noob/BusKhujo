@@ -297,4 +297,30 @@ describe("TASK-007: Login, Register & Apply-Operator components (TC-045)", () =>
       });
     });
   });
+
+  it("redirects always to home page '/' when Sign Out is clicked", async () => {
+    const user = userEvent.setup();
+    const onSignOutRedirect = vi.fn();
+    vi.spyOn(authClient, "getSession").mockResolvedValue({
+      user: { id: "u-pax", name: "Passenger One", role: "PASSENGER" },
+    });
+    vi.spyOn(apiClient, "get").mockResolvedValue({ operator: null });
+    const signOutSpy = vi.spyOn(authClient, "signOut").mockResolvedValue({ success: true });
+
+    render(
+      <LocaleProvider initialLocale="en">
+        <AuthProvider onSignOutRedirect={onSignOutRedirect}>
+          <Navbar />
+        </AuthProvider>
+      </LocaleProvider>
+    );
+
+    const signOutBtn = await screen.findByRole("button", { name: "Sign Out" });
+    await user.click(signOutBtn);
+
+    await waitFor(() => {
+      expect(signOutSpy).toHaveBeenCalledTimes(1);
+      expect(onSignOutRedirect).toHaveBeenCalledWith("/");
+    });
+  });
 });

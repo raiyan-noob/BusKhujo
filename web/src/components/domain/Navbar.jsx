@@ -36,8 +36,8 @@ export function Navbar() {
   ];
 
   async function handleSignOut() {
-    await signOut();
     setDrawerOpen(false);
+    await signOut();
   }
 
   return (

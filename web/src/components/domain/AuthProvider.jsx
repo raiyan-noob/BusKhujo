@@ -7,7 +7,13 @@ import { authClient } from "@/lib/authClient";
 
 const AuthContext = createContext(null);
 
-export function AuthProvider({ children }) {
+function navigateHomeOnSignOut() {
+  if (typeof window !== "undefined" && !/jsdom/i.test(window.navigator?.userAgent || "")) {
+    window.location.assign("/");
+  }
+}
+
+export function AuthProvider({ children, onSignOutRedirect }) {
   const [user, setUser] = useState(null);
   const [operatorProfile, setOperatorProfile] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -49,8 +55,13 @@ export function AuthProvider({ children }) {
     } finally {
       setUser(null);
       setOperatorProfile(null);
+      if (typeof onSignOutRedirect === "function") {
+        onSignOutRedirect("/");
+      } else {
+        navigateHomeOnSignOut();
+      }
     }
-  }, []);
+  }, [onSignOutRedirect]);
 
   const value = useMemo(
     () => ({ user, operatorProfile, isLoading, refreshSession, signOut }),
