@@ -13,6 +13,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { FadeInUp } from "@/components/ui/motion";
 
 /**
  * Printable single-page Digital E-Ticket (`TC-040`, `TC-050`, zero self-cancel UI per `BR-006`).
@@ -85,7 +86,8 @@ export function DigitalTicketCard({ bookingId, initialBooking = null }) {
             <AlertDescription>{error}</AlertDescription>
           </Alert>
         ) : booking ? (
-          <Card className="overflow-hidden border-2 border-[var(--border-subtle)] print:border-slate-300 print:shadow-none">
+          <FadeInUp className="print:transform-none">
+            <Card className="overflow-hidden border-2 border-[var(--border-subtle)] shadow-sm print:border-slate-300 print:shadow-none">
             <div className="flex flex-wrap items-center justify-between gap-3 bg-[var(--brand-primary)] px-5 py-4 text-white">
               <div>
                 <p className="text-xs uppercase tracking-wider opacity-85">{t("app.name")}</p>
@@ -199,7 +201,8 @@ export function DigitalTicketCard({ bookingId, initialBooking = null }) {
                 </div>
               </div>
             </CardContent>
-          </Card>
+            </Card>
+          </FadeInUp>
         ) : null}
       </section>
     </AppShell>

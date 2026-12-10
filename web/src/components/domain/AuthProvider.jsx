@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { MotionConfig } from "framer-motion";
 import { apiClient } from "@/lib/apiClient";
 import { authClient } from "@/lib/authClient";
 
@@ -56,7 +57,11 @@ export function AuthProvider({ children }) {
     [user, operatorProfile, isLoading, refreshSession, signOut]
   );
 
-  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+  return (
+    <MotionConfig reducedMotion="user">
+      <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
+    </MotionConfig>
+  );
 }
 
 export function useAuth() {

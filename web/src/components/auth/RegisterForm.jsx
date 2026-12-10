@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { AnimatePresence, motion } from "framer-motion";
 import { useLocale } from "@/i18n/LocaleProvider";
 import { authClient } from "@/lib/authClient";
 import { normalizeBdPhone, sanitizeRedirectPath } from "@/lib/validators";
@@ -11,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { FadeInUp } from "@/components/ui/motion";
 import { Tabs } from "@/components/ui/tabs";
 
 /**
@@ -126,8 +128,9 @@ export function RegisterForm({
       : "/auth/login";
 
   return (
-    <Card className="mx-auto w-full max-w-md">
-      <CardHeader>
+    <FadeInUp>
+      <Card className="mx-auto w-full max-w-md shadow-sm">
+        <CardHeader>
         <CardTitle>{t("auth.registerTitle")}</CardTitle>
         <CardDescription>{t("auth.registerSubtitle")}</CardDescription>
       </CardHeader>
@@ -204,52 +207,61 @@ export function RegisterForm({
             <p className="text-xs text-[var(--text-secondary)]">{t("auth.passwordHint")}</p>
           </div>
 
-          {isOperatorSignup ? (
-            <div className="space-y-3 rounded-xl border border-[var(--border-subtle)] bg-slate-50 p-3.5">
-              <p className="text-xs font-medium text-[var(--text-secondary)]">
-                {t("auth.operatorSignupNote")}
-              </p>
+          <AnimatePresence initial={false}>
+            {isOperatorSignup ? (
+              <motion.div
+                key="operator-fields"
+                initial={{ opacity: 0, y: -8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8 }}
+                transition={{ duration: 0.22 }}
+                className="space-y-3 rounded-xl border border-emerald-200 bg-emerald-50/50 p-3.5"
+              >
+                <p className="text-xs font-medium text-[var(--text-secondary)]">
+                  {t("auth.operatorSignupNote")}
+                </p>
 
-              <div className="space-y-1.5">
-                <Label htmlFor="register-op-name-en">{t("operatorApply.companyNameEn")}</Label>
-                <Input
-                  id="register-op-name-en"
-                  required
-                  minLength={2}
-                  placeholder={t("operatorApply.companyNameEnPlaceholder")}
-                  value={companyNameEn}
-                  onChange={(e) => setCompanyNameEn(e.target.value)}
+                <div className="space-y-1.5">
+                  <Label htmlFor="register-op-name-en">{t("operatorApply.companyNameEn")}</Label>
+                  <Input
+                    id="register-op-name-en"
+                    required
+                    minLength={2}
+                    placeholder={t("operatorApply.companyNameEnPlaceholder")}
+                    value={companyNameEn}
+                    onChange={(e) => setCompanyNameEn(e.target.value)}
+                  />
+                </div>
+
+                <div className="space-y-1.5">
+                  <Label htmlFor="register-op-name-bn">{t("operatorApply.companyNameBn")}</Label>
+                  <Input
+                    id="register-op-name-bn"
+                    placeholder={t("operatorApply.companyNameBnPlaceholder")}
+                    value={companyNameBn}
+                    onChange={(e) => setCompanyNameBn(e.target.value)}
+                  />
+                </div>
+
+                <BdPhoneInput
+                  id="register-op-phone"
+                  label={t("operatorApply.contactPhone")}
+                  value={operatorPhoneRaw}
+                  onValueChange={({ raw }) => setOperatorPhoneRaw(raw)}
                 />
-              </div>
 
-              <div className="space-y-1.5">
-                <Label htmlFor="register-op-name-bn">{t("operatorApply.companyNameBn")}</Label>
-                <Input
-                  id="register-op-name-bn"
-                  placeholder={t("operatorApply.companyNameBnPlaceholder")}
-                  value={companyNameBn}
-                  onChange={(e) => setCompanyNameBn(e.target.value)}
-                />
-              </div>
-
-              <BdPhoneInput
-                id="register-op-phone"
-                label={t("operatorApply.contactPhone")}
-                value={operatorPhoneRaw}
-                onValueChange={({ raw }) => setOperatorPhoneRaw(raw)}
-              />
-
-              <div className="space-y-1.5">
-                <Label htmlFor="register-op-license">{t("operatorApply.tradeLicenseNo")}</Label>
-                <Input
-                  id="register-op-license"
-                  placeholder={t("operatorApply.tradeLicensePlaceholder")}
-                  value={tradeLicenseNo}
-                  onChange={(e) => setTradeLicenseNo(e.target.value)}
-                />
-              </div>
-            </div>
-          ) : null}
+                <div className="space-y-1.5">
+                  <Label htmlFor="register-op-license">{t("operatorApply.tradeLicenseNo")}</Label>
+                  <Input
+                    id="register-op-license"
+                    placeholder={t("operatorApply.tradeLicensePlaceholder")}
+                    value={tradeLicenseNo}
+                    onChange={(e) => setTradeLicenseNo(e.target.value)}
+                  />
+                </div>
+              </motion.div>
+            ) : null}
+          </AnimatePresence>
 
           <Button type="submit" disabled={submitting} className="w-full">
             {submitting
@@ -269,6 +281,7 @@ export function RegisterForm({
           </Link>
         </p>
       </CardContent>
-    </Card>
+      </Card>
+    </FadeInUp>
   );
 }

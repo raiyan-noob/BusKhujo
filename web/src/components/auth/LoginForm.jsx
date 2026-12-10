@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { FadeInUp } from "@/components/ui/motion";
 
 /**
  * Reusable sign-in form with open-redirect protection (THREAT-01 / TC-045).
@@ -57,8 +58,9 @@ export function LoginForm({ rawRedirect = "/", onSuccessRedirect, onAfterLogin }
       : "/auth/register";
 
   return (
-    <Card className="mx-auto w-full max-w-md">
-      <CardHeader>
+    <FadeInUp>
+      <Card className="mx-auto w-full max-w-md shadow-sm">
+        <CardHeader>
         <CardTitle>{t("auth.loginTitle")}</CardTitle>
         <CardDescription>{t("auth.loginSubtitle")}</CardDescription>
       </CardHeader>
@@ -108,6 +110,7 @@ export function LoginForm({ rawRedirect = "/", onSuccessRedirect, onAfterLogin }
           </Link>
         </p>
       </CardContent>
-    </Card>
+      </Card>
+    </FadeInUp>
   );
 }

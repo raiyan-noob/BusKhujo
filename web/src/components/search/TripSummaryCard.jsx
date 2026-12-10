@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { motion } from "framer-motion";
 import { Bus, Clock } from "lucide-react";
 import { useLocale } from "@/i18n/LocaleProvider";
 import { formatDuration, formatLocaleNumber } from "@/lib/formatters";
@@ -30,8 +31,14 @@ export function TripSummaryCard({ trip }) {
       : trip.route?.destination?.nameEn;
 
   return (
-    <Card className="transition-shadow hover:shadow-md">
-      <CardContent className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
+    <motion.div
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      whileHover={{ y: -2 }}
+      transition={{ duration: 0.25 }}
+    >
+      <Card className="border-[var(--border-subtle)] transition-all hover:border-[var(--brand-primary)] hover:shadow-md">
+        <CardContent className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
         <div className="min-w-0 space-y-2">
           <div className="flex flex-wrap items-center gap-2">
             <span className="inline-flex items-center gap-1.5 text-base font-bold text-[var(--text-primary)]">
@@ -50,9 +57,11 @@ export function TripSummaryCard({ trip }) {
               <p className="text-xs text-[var(--text-secondary)]">{originName}</p>
             </div>
 
-            <div className="flex items-center gap-1 text-xs text-[var(--text-secondary)]">
-              <Clock className="h-3.5 w-3.5" />
-              <span>{formatDuration(trip.durationMinutes, locale)}</span>
+            <div className="flex items-center gap-2 text-xs text-[var(--text-secondary)]">
+              <span className="h-px w-5 bg-slate-300" />
+              <Clock className="h-3.5 w-3.5 text-[var(--brand-primary)]" />
+              <span className="font-medium">{formatDuration(trip.durationMinutes, locale)}</span>
+              <span className="h-px w-5 bg-slate-300" />
             </div>
 
             <div>
@@ -86,6 +95,7 @@ export function TripSummaryCard({ trip }) {
           </Link>
         </div>
       </CardContent>
-    </Card>
+      </Card>
+    </motion.div>
   );
 }

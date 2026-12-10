@@ -22,7 +22,14 @@
     "previewTitle": "Bilingual & Bangladesh-Ready Foundation",
     "sampleRoute": "Dhaka → Cox's Bazar",
     "sampleDepartureLabel": "Departure (Dhaka Time)",
-    "sampleFareLabel": "Fare per seat"
+    "sampleFareLabel": "Fare per seat",
+    "stepsTitle": "Book in 3 Simple Steps",
+    "step1Title": "Search Verified Coaches",
+    "step1Body": "Compare AC, Non-AC, and Sleeper buses across Bangladesh in real-time Asia/Dhaka schedules.",
+    "step2Title": "Lock Your Exact Seat",
+    "step2Body": "Tap your preferred seat on right-hand-drive deck maps with an atomic 5-minute checkout hold.",
+    "step3Title": "Print Your Digital E-Ticket",
+    "step3Body": "Pay zero platform convenience fee and access your PNR e-ticket anytime in My Bookings."
   },
   "search": {
     "from": "From",

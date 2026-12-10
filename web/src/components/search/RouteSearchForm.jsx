@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { motion } from "framer-motion";
 import { ArrowLeftRight, Calendar, MapPin, Search } from "lucide-react";
 import { useLocale } from "@/i18n/LocaleProvider";
 import { apiClient } from "@/lib/apiClient";
@@ -32,6 +33,7 @@ export function RouteSearchForm({
   const [from, setFrom] = useState(initialFrom);
   const [to, setTo] = useState(initialTo);
   const [date, setDate] = useState(initialDate || tomorrowStr);
+  const [swapCount, setSwapCount] = useState(0);
   const [error, setError] = useState("");
 
   useEffect(() => {
@@ -53,6 +55,7 @@ export function RouteSearchForm({
   function handleSwap() {
     setFrom(to);
     setTo(from);
+    setSwapCount((c) => c + 1);
     setError("");
   }
 
@@ -126,9 +129,15 @@ export function RouteSearchForm({
             onClick={handleSwap}
             aria-label={t("passengerSearch.swapCities")}
             title={t("passengerSearch.swapCities")}
-            className="h-10 w-10 p-0"
+            className="h-10 w-10 rounded-full p-0 hover:border-[var(--brand-primary)] hover:text-[var(--brand-primary)]"
           >
-            <ArrowLeftRight className="h-4 w-4" />
+            <motion.span
+              animate={{ rotate: swapCount * 180 }}
+              transition={{ type: "spring", stiffness: 280, damping: 20 }}
+              className="inline-flex"
+            >
+              <ArrowLeftRight className="h-4 w-4" />
+            </motion.span>
           </Button>
         </div>
 
