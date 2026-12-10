@@ -54,6 +54,7 @@ export function OperatorShell({ children, initialOperator = undefined }) {
           { href: "/operator/fleet", label: t("operator.navFleet") },
           { href: "/operator/routes", label: t("operator.navRoutes") },
           { href: "/operator/trips", label: t("operator.navTrips") },
+          { href: "/operator/revenue", label: t("operator.navRevenue") },
         ]
       : [{ href: "/operator", label: t("operator.navDashboard") }];
 

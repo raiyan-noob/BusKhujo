@@ -1,0 +1,45 @@
+import { expect, test } from "@playwright/test";
+
+test.describe("TASK-022: Responsive EN/BN, Print & Security Regression Suite", () => {
+  test("TC-049: renders Home, Search, and Auth routes with zero horizontal overflow at 360px/desktop in EN and BN", async ({
+    page,
+  }) => {
+    const routes = ["/", "/search?from=dhaka&to=coxs-bazar&date=2099-12-20", "/auth/login"];
+
+    for (const route of routes) {
+      await page.goto(route, { waitUntil: "domcontentloaded" });
+
+      const enOverflow = await page.evaluate(() => {
+        return document.documentElement.scrollWidth > document.documentElement.clientWidth;
+      });
+      expect(enOverflow).toBe(false);
+
+      // Toggle to Bangla and verify re-render & zero overflow
+      const bnBtn = page.getByRole("button", { name: "বাং", exact: true });
+      if (await bnBtn.isVisible()) {
+        await bnBtn.click();
+        const bnOverflow = await page.evaluate(() => {
+          return document.documentElement.scrollWidth > document.documentElement.clientWidth;
+        });
+        expect(bnOverflow).toBe(false);
+        await page.getByRole("button", { name: "EN", exact: true }).click();
+      }
+    }
+  });
+
+  test("TC-045: open-redirect protection keeps evil external targets blocked on login page", async ({
+    page,
+  }) => {
+    await page.goto("/auth/login?redirect=https://evil.example");
+    const registerLink = page.getByRole("link", { name: /create|নিবন্ধন/i }).first();
+    const href = await registerLink.getAttribute("href");
+    expect(href || "").not.toContain("evil.example");
+  });
+
+  test("TC-050: print media hides top navbar cleanly", async ({ page }) => {
+    await page.goto("/");
+    await page.emulateMedia({ media: "print" });
+    const header = page.locator("header").first();
+    await expect(header).toBeHidden();
+  });
+});

@@ -3,34 +3,37 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { AdminShell } from "@/components/admin/AdminShell";
+import { BdtPrice } from "@/components/domain/BdtPrice";
 import { apiClient } from "@/lib/apiClient";
 import { useLocale } from "@/i18n/LocaleProvider";
+import { formatLocaleNumber } from "@/lib/formatters";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 export default function AdminDashboardPage() {
-  const { t } = useLocale();
-  const [stats, setStats] = useState({ pending: 0, approved: 0, locations: 0 });
+  const { locale, t } = useLocale();
+  const [kpis, setKpis] = useState({
+    pendingOperators: 0,
+    approvedOperators: 0,
+    activeLocations: 0,
+    pendingConflictsCount: 0,
+    totalGrossBdt: 0,
+  });
 
   useEffect(() => {
-    Promise.all([
-      apiClient.get("/api/v1/admin/operators").catch(() => ({ operators: [] })),
-      apiClient.get("/api/v1/admin/locations").catch(() => ({ locations: [] })),
-    ]).then(([opRes, locRes]) => {
-      const ops = opRes.operators || [];
-      const locs = locRes.locations || [];
-      setStats({
-        pending: ops.filter((o) => o.approvalStatus === "PENDING").length,
-        approved: ops.filter((o) => o.approvalStatus === "APPROVED").length,
-        locations: locs.filter((l) => l.isActive).length,
-      });
-    });
+    apiClient
+      .get("/api/v1/admin/analytics")
+      .then((res) => {
+        if (res?.kpis) setKpis(res.kpis);
+      })
+      .catch(() => {});
   }, []);
 
   return (
     <AdminShell>
       <div className="space-y-6">
-        <div className="grid gap-4 sm:grid-cols-3">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <Card>
             <CardHeader>
               <CardTitle className="text-sm text-[var(--text-secondary)]">
@@ -38,7 +41,9 @@ export default function AdminDashboardPage() {
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="text-3xl font-bold text-[var(--accent-warm)]">{stats.pending}</p>
+              <p className="text-3xl font-bold text-[var(--accent-warm)]">
+                {formatLocaleNumber(kpis.pendingOperators, locale)}
+              </p>
             </CardContent>
           </Card>
 
@@ -49,7 +54,9 @@ export default function AdminDashboardPage() {
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="text-3xl font-bold text-[var(--status-success)]">{stats.approved}</p>
+              <p className="text-3xl font-bold text-[var(--status-success)]">
+                {formatLocaleNumber(kpis.approvedOperators, locale)}
+              </p>
             </CardContent>
           </Card>
 
@@ -60,10 +67,40 @@ export default function AdminDashboardPage() {
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="text-3xl font-bold text-[var(--brand-primary)]">{stats.locations}</p>
+              <p className="text-3xl font-bold text-[var(--brand-primary)]">
+                {formatLocaleNumber(kpis.activeLocations, locale)}
+              </p>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between gap-2">
+              <CardTitle className="text-sm text-[var(--text-secondary)]">
+                {t("admin.pendingConflicts")}
+              </CardTitle>
+              {kpis.pendingConflictsCount > 0 ? <Badge variant="danger">ALERT</Badge> : null}
+            </CardHeader>
+            <CardContent>
+              <p className="text-3xl font-bold text-[var(--status-danger)]">
+                {formatLocaleNumber(kpis.pendingConflictsCount, locale)}
+              </p>
             </CardContent>
           </Card>
         </div>
+
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-sm text-[var(--text-secondary)]">
+              {t("adminOversight.totalGrossBdt")}
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <BdtPrice
+              amount={kpis.totalGrossBdt}
+              className="text-2xl font-bold text-[var(--brand-primary)]"
+            />
+          </CardContent>
+        </Card>
 
         <div className="flex flex-wrap gap-3">
           <Link href="/admin/operators">
@@ -71,6 +108,15 @@ export default function AdminDashboardPage() {
           </Link>
           <Link href="/admin/locations">
             <Button variant="outline">{t("admin.locationsTitle")}</Button>
+          </Link>
+          <Link href="/admin/bookings">
+            <Button variant="outline">{t("admin.navBookings")}</Button>
+          </Link>
+          <Link href="/admin/users">
+            <Button variant="outline">{t("admin.navUsers")}</Button>
+          </Link>
+          <Link href="/admin/analytics">
+            <Button variant="outline">{t("admin.navAnalytics")}</Button>
           </Link>
         </div>
       </div>

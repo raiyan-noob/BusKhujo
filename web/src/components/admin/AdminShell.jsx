@@ -18,6 +18,9 @@ export function AdminShell({ children }) {
     { href: "/admin", label: t("admin.navDashboard") },
     { href: "/admin/operators", label: t("admin.navOperators") },
     { href: "/admin/locations", label: t("admin.navLocations") },
+    { href: "/admin/bookings", label: t("admin.navBookings") },
+    { href: "/admin/users", label: t("admin.navUsers") },
+    { href: "/admin/analytics", label: t("admin.navAnalytics") },
   ];
 
   return (
