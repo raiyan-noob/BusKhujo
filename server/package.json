@@ -8,7 +8,7 @@
   "scripts": {
     "dev": "node --watch src/index.js",
     "start": "node src/index.js",
-    "test": "vitest run --maxWorkers=2",
+    "test": "vitest run --fileParallelism=false",
     "test:watch": "vitest",
     "db:migrate": "node src/db/migrations/cli.js",
     "db:seed": "node src/db/seeds/cli.js"

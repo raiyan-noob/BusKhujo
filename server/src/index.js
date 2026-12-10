@@ -2,17 +2,18 @@ import "dotenv/config";
 import { loadEnv } from "./config/env.js";
 import { createApp } from "./app.js";
 import { connectToDatabase, pingDatabase } from "./db/client.js";
-import { createAuth } from "./auth/betterAuth.js";
+import { createAuth } from "./auth.js";
 
 async function startServer() {
   const env = loadEnv();
   const { client, db } = await connectToDatabase(env.mongodbUri);
-  const auth = createAuth({ db, env });
+  const auth = createAuth({ db, client, env });
 
   const app = createApp({
     env,
     client,
     db,
+    auth,
     dbHealthCheck: () => pingDatabase(env.mongodbUri),
   });
 

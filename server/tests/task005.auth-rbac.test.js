@@ -10,6 +10,7 @@ import { createApp } from "../src/app.js";
 
 let replSet;
 let mongoUri;
+let client;
 let app;
 let db;
 
@@ -21,10 +22,11 @@ beforeAll(async () => {
   });
   mongoUri = replSet.getUri("buskhujo_auth_test");
   const conn = await connectToDatabase(mongoUri);
+  client = conn.client;
   db = conn.db;
   await runMigrations(db);
 
-  const auth = createAuth({ db, env });
+  const auth = createAuth({ db, client, env });
   app = createApp({
     env,
     db,
