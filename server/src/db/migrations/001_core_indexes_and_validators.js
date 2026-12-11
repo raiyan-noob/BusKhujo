@@ -87,7 +87,7 @@ const COLLECTION_VALIDATORS = {
       coachNumber: { bsonType: "string", minLength: 2, maxLength: 50 },
       titleEn: { bsonType: "string", minLength: 2, maxLength: 120 },
       titleBn: { bsonType: ["string", "null"] },
-      coachType: { enum: ["AC", "NON_AC", "SLEEPER", "BUSINESS"] },
+      coachType: { enum: ["AC", "NON_AC", "SLEEPER"] },
       isActive: { bsonType: "bool" },
     },
   },

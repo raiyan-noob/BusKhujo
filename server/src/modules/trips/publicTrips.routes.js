@@ -7,7 +7,7 @@ const searchTripsSchema = {
     from: v.string({ min: 1, max: 120 }),
     to: v.string({ min: 1, max: 120 }),
     date: v.isoDate(),
-    coachType: v.enum(["AC", "NON_AC", "SLEEPER", "BUSINESS"], { required: false }),
+    coachType: v.enum(["AC", "NON_AC", "SLEEPER"], { required: false }),
     operatorId: v.objectId({ required: false }),
     window: v.enum(["MORNING", "AFTERNOON", "EVENING", "NIGHT"], { required: false }),
     sort: v.enum(["departure_asc", "fare_asc", "fare_desc", "seats_desc"], {

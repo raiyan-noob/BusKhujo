@@ -11,7 +11,7 @@ export const LOCALES = Object.freeze({
   BN: "bn",
 });
 
-export const COACH_TYPES = Object.freeze(["AC", "NON_AC", "SLEEPER", "BUSINESS"]);
+export const COACH_TYPES = Object.freeze(["AC", "NON_AC", "SLEEPER"]);
 
 export const SEAT_STATUSES = Object.freeze({
   AVAILABLE: "AVAILABLE",

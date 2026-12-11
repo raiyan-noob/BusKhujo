@@ -56,7 +56,7 @@ const createBusSchema = {
     coachNumber: v.string({ min: 2, max: 50 }),
     titleEn: v.string({ min: 2, max: 120 }),
     titleBn: v.string({ required: false, nullable: true, min: 1, max: 120 }),
-    coachType: v.enum(["AC", "NON_AC", "SLEEPER", "BUSINESS"]),
+    coachType: v.enum(["AC", "NON_AC", "SLEEPER"]),
   }),
 };
 
@@ -66,7 +66,7 @@ const updateBusSchema = {
     seatLayoutId: v.objectId({ required: false }),
     titleEn: v.string({ required: false, min: 2, max: 120 }),
     titleBn: v.string({ required: false, nullable: true, min: 1, max: 120 }),
-    coachType: v.enum(["AC", "NON_AC", "SLEEPER", "BUSINESS"], { required: false }),
+    coachType: v.enum(["AC", "NON_AC", "SLEEPER"], { required: false }),
     isActive: v.boolean({ required: false }),
   }),
 };
