@@ -273,6 +273,15 @@ describe("TASK-015: SSLCommerz Gateway Initiation, Server-to-Server Validation &
     expect(initRes.body.gatewayUrl).toBe(
       "https://sandbox.sslcommerz.com/EasyCheckOut/test-session-1"
     );
+    expect(mockSslClient.init).toHaveBeenCalledWith(
+      expect.objectContaining({
+        emi_option: 0,
+        product_profile: "non-physical-goods",
+        shipping_method: "NO",
+        cus_phone: "01712345678",
+        ship_country: "Bangladesh",
+      })
+    );
     const tranId = initRes.body.transactionRef;
     expect(tranId).toMatch(/^BKPAY-/);
 
@@ -411,5 +420,30 @@ describe("TASK-015: SSLCommerz Gateway Initiation, Server-to-Server Validation &
       .collection("trip_seat_inventory")
       .findOne({ tripId: new ObjectId(tripId), seatCode: "C1" });
     expect(releasedSeat.status).toBe("AVAILABLE");
+  });
+
+  it("returns structured 504 PAYMENT_GATEWAY_TIMEOUT when SSLCommerz gateway times out instead of hanging", async () => {
+    const { tripId, boardingStopId, droppingStopId } = await seedSchedule();
+    const pax = await signupPassenger("timeout@test.com", "01612345678", "Timeout Pax");
+
+    const holdRes = await pax.post("/api/v1/bookings/hold").send({
+      tripId,
+      seatCodes: ["D1"],
+      boardingStopId,
+      droppingStopId,
+      contactName: "Timeout Pax",
+      contactPhone: "01612345678",
+    });
+    expect(holdRes.status).toBe(201);
+
+    const timeoutErr = new Error("The operation was aborted due to timeout");
+    timeoutErr.name = "TimeoutError";
+    mockSslClient.init.mockRejectedValueOnce(timeoutErr);
+
+    const res = await pax
+      .post("/api/v1/payments/initiate")
+      .send({ bookingId: holdRes.body.booking.id });
+    expect(res.status).toBe(504);
+    expect(res.body.error.code).toBe("PAYMENT_GATEWAY_TIMEOUT");
   });
 });
