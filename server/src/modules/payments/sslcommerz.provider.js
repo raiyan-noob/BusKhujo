@@ -1,75 +1,149 @@
+import SSLCommerzPayment from "sslcommerz-lts";
 import { AppError } from "../../middlewares/errorHandler.js";
 
 /**
- * Manual SSLCommerz Payment Gateway Adapter (`TASK-015` / `TASK-024` Placeholder).
- *
- * Intentionally unimplemented so SSLCommerz credentials, session initiation,
- * IPN webhook parsing, and server-to-server `val_id` validation can be wired manually.
+ * Production & Sandbox SSLCommerz Payment Gateway Adapter backed by `sslcommerz-lts`.
  */
 export class SslCommerzPaymentProvider {
   constructor(env = {}) {
     this.env = env;
-    // TODO(MANUAL-SSLCOMMERZ): Load SSLCommerz credentials from `env`:
-    // this.storeId = env.sslcommerzStoreId;
-    // this.storePassword = env.sslcommerzStorePassword;
-    // this.isLive = env.sslcommerzIsLive === true;
-    // this.baseUrl = this.isLive
-    //   ? "https://securepay.sslcommerz.com"
-    //   : "https://sandbox.sslcommerz.com";
+    this.storeId = env.sslcommerzStoreId || "";
+    this.storePassword = env.sslcommerzStorePassword || "";
+    this.isLive = env.sslcommerzIsLive === true;
+    this.client =
+      env.sslcommerzClient ||
+      new SSLCommerzPayment(this.storeId, this.storePassword, this.isLive);
   }
 
   /**
-   * TODO(MANUAL-SSLCOMMERZ) Step 1 — Initiate SSLCommerz Hosted Checkout Session:
-   * - Generate unique `tran_id` (`BKPAY-...`) and save an `INITIATED` document in `payments` first.
-   * - POST form-urlencoded or multipart payload to `${this.baseUrl}/gwprocess/v4/api.php` with:
-   *   `store_id`, `store_passwd`, `total_amount` (booking.totalAmountBdt), `currency: "BDT"`,
-   *   `tran_id`, `success_url`, `fail_url`, `cancel_url`, `ipn_url`,
-   *   `cus_name`, `cus_email`, `cus_phone`, `cus_add1`, `cus_city`, `cus_country: "Bangladesh"`,
-   *   `shipping_method: "NO"`, `product_name: "Intercity Bus Ticket"`, `product_category: "Travel"`, `product_profile: "non-physical-goods"`.
-   * - Check response `status === "SUCCESS"` and return `{ transactionRef: tran_id, gatewayUrl: data.GatewayPageURL }`.
+   * Step 1 — Initiate an SSLCommerz hosted payment session and return `GatewayPageURL`.
+   *
+   * @param {{
+   *   booking: Record<string, any>,
+   *   user?: Record<string, any>,
+   *   transactionRef: string,
+   *   callbackUrls: { successUrl: string, failUrl: string, cancelUrl: string, ipnUrl: string },
+   * }} context
    */
-  async initiateSession(_context) {
-    throw new AppError(
-      "Manual SSLCommerz implementation required in SslCommerzPaymentProvider.initiateSession()",
-      {
-        statusCode: 501,
-        code: "SSLCOMMERZ_NOT_IMPLEMENTED",
-      }
-    );
+  async initiateSession({ booking, user = null, transactionRef, callbackUrls }) {
+    const origin = booking?.tripSnapshot?.originNameEn || "Bangladesh";
+    const destination = booking?.tripSnapshot?.destinationNameEn || "Bangladesh";
+    const seatList = Array.isArray(booking?.tripSnapshot?.seatCodes)
+      ? booking.tripSnapshot.seatCodes.join(", ")
+      : "Seat";
+
+    const payload = {
+      total_amount: Number(booking.totalAmountBdt),
+      currency: booking.currency || "BDT",
+      tran_id: transactionRef,
+      success_url: callbackUrls.successUrl,
+      fail_url: callbackUrls.failUrl,
+      cancel_url: callbackUrls.cancelUrl,
+      ipn_url: callbackUrls.ipnUrl,
+      shipping_method: "NO",
+      num_of_item: Number(booking.seatCount || 1),
+      product_name: `BusKhujo Ticket: ${origin} to ${destination} (${seatList})`.slice(0, 250),
+      product_category: "Travel & Bus Ticketing",
+      product_profile: "non-physical-goods",
+      cus_name: booking.contactName || user?.name || "BusKhujo Passenger",
+      cus_email: user?.email || "passenger@buskhujo.local",
+      cus_add1: "Dhaka",
+      cus_add2: "Dhaka",
+      cus_city: "Dhaka",
+      cus_state: "Dhaka",
+      cus_postcode: "1000",
+      cus_country: "Bangladesh",
+      cus_phone: booking.contactPhone || user?.phone || "+8801700000000",
+      cus_fax: booking.contactPhone || user?.phone || "+8801700000000",
+      value_a: String(booking._id ?? booking.id),
+      value_b: String(booking.userId),
+    };
+
+    const apiResponse = await this.client.init(payload);
+    if (!apiResponse || apiResponse.status !== "SUCCESS" || !apiResponse.GatewayPageURL) {
+      throw new AppError(
+        apiResponse?.failedreason || "Unable to initiate SSLCommerz payment session.",
+        {
+          statusCode: 502,
+          code: "PAYMENT_GATEWAY_ERROR",
+        }
+      );
+    }
+
+    return {
+      transactionRef,
+      gatewayUrl: apiResponse.GatewayPageURL,
+      sessionKey: apiResponse.sessionkey || null,
+      rawPayload: apiResponse,
+    };
   }
 
   /**
-   * TODO(MANUAL-SSLCOMMERZ) Step 2 — Server-to-Server Payment Validation (`val_id`):
-   * - Never trust browser redirect query/body alone!
-   * - Call `GET ${this.baseUrl}/validator/api/validationserverAPI.php?val_id=...&store_id=...&store_passwd=...&format=json`.
-   * - Verify:
-   *   1. `data.status === "VALID" || data.status === "VALIDATED"`
-   *   2. `data.tran_id === expectedTransactionRef`
-   *   3. `data.currency_type === "BDT"` and `Math.round(Number(data.amount)) === expectedAmountBdt`
-   * - Return `{ verified: true, gatewayValId: data.val_id, cardType: data.card_type, rawPayload: data }`.
+   * Step 2 — Perform server-to-server validation using `val_id` and match amount/currency/tran_id.
+   *
+   * @param {{ transactionRef: string, valId: string, expectedAmountBdt: number }} context
    */
-  async validatePayment(_context) {
-    throw new AppError(
-      "Manual SSLCommerz implementation required in SslCommerzPaymentProvider.validatePayment()",
-      {
-        statusCode: 501,
-        code: "SSLCOMMERZ_NOT_IMPLEMENTED",
-      }
-    );
+  async validatePayment({ transactionRef, valId, expectedAmountBdt }) {
+    if (!valId || typeof valId !== "string") {
+      throw new AppError("Missing SSLCommerz validation token (val_id)", {
+        statusCode: 400,
+        code: "PAYMENT_VALIDATION_FAILED",
+      });
+    }
+
+    const validationRes = await this.client.validate({ val_id: valId });
+    const status = String(validationRes?.status || "").toUpperCase();
+    const isValidStatus = status === "VALID" || status === "VALIDATED";
+    const matchesTranId = validationRes?.tran_id === transactionRef;
+    const currencyType = String(validationRes?.currency_type || "BDT").toUpperCase();
+    const paidAmount = Math.round(Number(validationRes?.amount ?? NaN));
+
+    if (
+      !isValidStatus ||
+      !matchesTranId ||
+      currencyType !== "BDT" ||
+      !Number.isFinite(paidAmount) ||
+      paidAmount !== Math.round(Number(expectedAmountBdt))
+    ) {
+      throw new AppError("SSLCommerz transaction verification mismatch", {
+        statusCode: 400,
+        code: "PAYMENT_VALIDATION_FAILED",
+        details: {
+          status,
+          tranIdMatched: matchesTranId,
+          currencyType,
+        },
+      });
+    }
+
+    return {
+      verified: true,
+      gatewayValId: String(validationRes.val_id || valId),
+      cardType: validationRes.card_type || null,
+      rawPayload: validationRes,
+    };
   }
 
   /**
-   * TODO(MANUAL-SSLCOMMERZ) Step 3 — Parse & Verify IPN Callback Payload:
-   * - Verify `verify_sign` / `verify_key` (or rely strictly on server-to-server `validatePayment(val_id)`).
-   * - Extract `{ tranId: body.tran_id, valId: body.val_id, status: body.status, amount: body.amount }`.
+   * Step 3 — Normalize IPN or browser POST callback payload fields.
+   *
+   * @param {Record<string, unknown>} body
+   * @param {Record<string, unknown>} [query]
    */
-  parseCallbackPayload(_body) {
-    throw new AppError(
-      "Manual SSLCommerz implementation required in SslCommerzPaymentProvider.parseCallbackPayload()",
-      {
-        statusCode: 501,
-        code: "SSLCOMMERZ_NOT_IMPLEMENTED",
-      }
-    );
+  parseCallbackPayload(body = {}, query = {}) {
+    const src = body && Object.keys(body).length > 0 ? body : query || {};
+    const tranId = String(src.tran_id || query?.tran_id || "").trim();
+    const valId = String(src.val_id || query?.val_id || "").trim();
+    const status = String(src.status || query?.status || "").trim().toUpperCase();
+    const bookingId = String(src.value_a || query?.bookingId || "").trim() || null;
+    const parsedAmount = Number(src.amount);
+
+    return {
+      tranId,
+      valId,
+      status,
+      amount: Number.isFinite(parsedAmount) ? Math.round(parsedAmount) : null,
+      bookingId,
+    };
   }
 }

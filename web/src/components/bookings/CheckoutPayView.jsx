@@ -3,28 +3,22 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { CreditCard, ShieldAlert } from "lucide-react";
+import { CreditCard, Lock, ShieldCheck } from "lucide-react";
 import { useLocale } from "@/i18n/LocaleProvider";
 import { apiClient } from "@/lib/apiClient";
 import { AppShell } from "@/components/domain/AppShell";
 import { BdtPrice } from "@/components/domain/BdtPrice";
 import { HoldCountdownBanner } from "@/components/bookings/HoldCountdownBanner";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { PortalContentSkeleton } from "@/components/ui/loading";
 
 /**
- * Frontend-only Payment Screen (`TASK-018` / `TASK-015` manual SSLCommerz integration point).
- *
- * TODO(MANUAL-SSLCOMMERZ):
- * Once you finish implementing SSLCommerz inside `server/src/modules/payments/`:
- * 1. Keep `POST /api/v1/payments/initiate` returning `{ ok: true, gatewayUrl, transactionRef }`.
- * 2. In `handleStartSslCommerzPayment`, redirect `window.location.assign(res.gatewayUrl)`.
- * 3. SSLCommerz will redirect the browser back to `/tickets/[bookingId]` on success, or
- *    `/checkout/[bookingId]/pay?status=failed|cancelled` on failure/cancel.
+ * SSLCommerz Hosted Payment Initiation & Gateway Return Handler (`TASK-018` / `TASK-015`).
  */
-export function CheckoutPayView({ bookingId, initialBooking = null }) {
+export function CheckoutPayView({ bookingId, initialBooking = null, paymentStatus = "" }) {
   const { locale, t } = useLocale();
   const router = useRouter();
 
@@ -45,6 +39,12 @@ export function CheckoutPayView({ bookingId, initialBooking = null }) {
         setBooking(res.booking);
         if (res.booking?.status === "CONFIRMED") {
           router.replace(`/tickets/${bookingId}`);
+        } else if (
+          res.booking?.status === "EXPIRED" ||
+          res.booking?.status === "FAILED" ||
+          res.booking?.status === "EXPIRED_PAYMENT_CONFLICT"
+        ) {
+          setExpired(true);
         }
       })
       .catch((err) => {
@@ -75,24 +75,29 @@ export function CheckoutPayView({ bookingId, initialBooking = null }) {
     setSubmitting(true);
 
     try {
-      // TODO(MANUAL-SSLCOMMERZ): After wiring `/api/v1/payments/initiate` on the server,
-      // `res.gatewayUrl` will contain SSLCommerz's `GatewayPageURL` for external redirect:
-      //   if (res?.gatewayUrl) window.location.assign(res.gatewayUrl);
       const res = await apiClient.post("/api/v1/payments/initiate", {
         bookingId: booking.id,
         locale,
       });
 
+      if (res?.alreadyConfirmed) {
+        router.replace(`/tickets/${booking.id}?payment=success`);
+        return;
+      }
+
       if (res?.gatewayUrl && typeof window !== "undefined") {
         window.location.assign(res.gatewayUrl);
+      } else {
+        setError(t("auth.genericError"));
       }
     } catch (err) {
-      setError(err?.message || t("bookingFlow.paymentManualNotice"));
+      setError(err?.message || t("auth.genericError"));
     } finally {
       setSubmitting(false);
     }
   }
 
+  const normalizedStatus = String(paymentStatus || "").toLowerCase();
   const isHoldActive = booking?.status === "PENDING_PAYMENT" && !expired;
 
   return (
@@ -113,24 +118,49 @@ export function CheckoutPayView({ bookingId, initialBooking = null }) {
               onExpire={handleExpire}
             />
 
+            {normalizedStatus === "cancelled" ? (
+              <Alert variant="warning" role="alert">
+                <AlertDescription>{t("bookingFlow.statusCancelled")}</AlertDescription>
+              </Alert>
+            ) : normalizedStatus === "failed" || booking.status === "FAILED" ? (
+              <Alert variant="danger" role="alert">
+                <AlertDescription className="flex flex-wrap items-center justify-between gap-2">
+                  <span>{t("bookingFlow.statusFailed")}</span>
+                  <Link href={`/trips/${booking.tripId}`}>
+                    <Button type="button" size="sm" variant="outline">
+                      {t("bookingFlow.reselectSeatsCta")}
+                    </Button>
+                  </Link>
+                </AlertDescription>
+              </Alert>
+            ) : normalizedStatus === "conflict" ||
+              booking.status === "EXPIRED_PAYMENT_CONFLICT" ? (
+              <Alert variant="danger" role="alert">
+                <AlertDescription>{t("bookingFlow.statusConflict")}</AlertDescription>
+              </Alert>
+            ) : null}
+
             <Alert variant="info">
-              <ShieldAlert className="h-4 w-4" />
+              <ShieldCheck className="h-4 w-4" />
               <AlertTitle>{t("bookingFlow.paymentMethodTitle")}</AlertTitle>
               <AlertDescription>{t("bookingFlow.paymentManualNotice")}</AlertDescription>
             </Alert>
 
             {error ? (
-              <Alert variant="warning" role="alert">
+              <Alert variant="danger" role="alert">
                 <AlertDescription>{error}</AlertDescription>
               </Alert>
             ) : null}
 
             <Card>
               <CardHeader>
-                <CardTitle className="flex items-center gap-2 text-base">
-                  <CreditCard className="h-4 w-4 text-[var(--brand-primary)]" />
-                  {t("bookingFlow.paymentMethodTitle")}
-                </CardTitle>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <CardTitle className="flex items-center gap-2 text-base">
+                    <CreditCard className="h-4 w-4 text-[var(--brand-primary)]" />
+                    {t("bookingFlow.paymentMethodTitle")}
+                  </CardTitle>
+                  <Badge variant="outline">{t("bookingFlow.supportedChannels")}</Badge>
+                </div>
                 <CardDescription>
                   {t("bookingFlow.seatsLabel")}: {(booking.tripSnapshot?.seatCodes || []).join(", ")}
                 </CardDescription>
@@ -161,7 +191,10 @@ export function CheckoutPayView({ bookingId, initialBooking = null }) {
                     disabled={!isHoldActive || submitting}
                     onClick={handleStartSslCommerzPayment}
                   >
-                    {t("bookingFlow.payViaSslcommerz")}
+                    <Lock className="h-4 w-4" aria-hidden="true" />
+                    {submitting
+                      ? t("bookingFlow.redirectingGateway")
+                      : t("bookingFlow.payViaSslcommerz")}
                   </Button>
                 </div>
               </CardContent>

@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Printer, QrCode } from "lucide-react";
+import { CheckCircle2, Printer, QrCode } from "lucide-react";
 import { useLocale } from "@/i18n/LocaleProvider";
 import { apiClient } from "@/lib/apiClient";
 import { AppShell } from "@/components/domain/AppShell";
@@ -19,7 +19,7 @@ import { PortalContentSkeleton } from "@/components/ui/loading";
 /**
  * Printable single-page Digital E-Ticket (`TC-040`, `TC-050`, zero self-cancel UI per `BR-006`).
  */
-export function DigitalTicketCard({ bookingId, initialBooking = null }) {
+export function DigitalTicketCard({ bookingId, initialBooking = null, paymentSuccess = false }) {
   const { locale, t } = useLocale();
   const router = useRouter();
 
@@ -87,7 +87,14 @@ export function DigitalTicketCard({ bookingId, initialBooking = null }) {
             <AlertDescription>{error}</AlertDescription>
           </Alert>
         ) : booking ? (
-          <FadeInUp className="print:transform-none">
+          <>
+            {paymentSuccess ? (
+              <Alert variant="success" className="print:hidden">
+                <CheckCircle2 className="h-4 w-4" />
+                <AlertDescription>{t("ticket.paymentConfirmedBanner")}</AlertDescription>
+              </Alert>
+            ) : null}
+            <FadeInUp className="print:transform-none">
             <Card className="overflow-hidden border-2 border-[var(--border-subtle)] shadow-sm print:border-slate-300 print:shadow-none">
             <div className="flex flex-wrap items-center justify-between gap-3 bg-[var(--brand-primary)] px-5 py-4 text-white">
               <div>
@@ -204,6 +211,7 @@ export function DigitalTicketCard({ bookingId, initialBooking = null }) {
             </CardContent>
             </Card>
           </FadeInUp>
+          </>
         ) : null}
       </section>
     </AppShell>

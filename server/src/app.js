@@ -204,8 +204,11 @@ export function createApp({
     app.use(
       "/api/v1/payments",
       createPaymentsRouter({
+        db,
+        client,
         env,
         requireAuth: authMiddlewares.requireAuth,
+        requireRole: authMiddlewares.requireRole,
       })
     );
   }

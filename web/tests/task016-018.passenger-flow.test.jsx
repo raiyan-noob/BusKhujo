@@ -315,12 +315,28 @@ describe("TASK-018: Checkout, SSLCommerz Stub Pay, E-Ticket & Dashboard", () => 
     render(
       <LocaleProvider initialLocale="en">
         <AuthProvider>
-          <DigitalTicketCard bookingId="bk1" initialBooking={confirmedBooking} />
+          <DigitalTicketCard bookingId="bk1" initialBooking={confirmedBooking} paymentSuccess />
         </AuthProvider>
       </LocaleProvider>
     );
+    expect(
+      screen.getByText(/Payment verified with SSLCommerz! Your confirmed digital e-ticket is ready below\./i)
+    ).toBeInTheDocument();
     expect(screen.getAllByText("BK-261220-AB23")).toHaveLength(2);
     expect(screen.queryByRole("button", { name: /cancel/i })).not.toBeInTheDocument();
+    cleanup();
+
+    render(
+      <LocaleProvider initialLocale="en">
+        <AuthProvider>
+          <CheckoutPayView bookingId="bk1" initialBooking={activeBooking} paymentStatus="cancelled" />
+        </AuthProvider>
+      </LocaleProvider>
+    );
+    expect(
+      screen.getByText(/Payment was cancelled before completion/i)
+    ).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Pay with SSLCommerz" })).toBeEnabled();
     cleanup();
 
     render(

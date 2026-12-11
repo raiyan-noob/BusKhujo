@@ -164,6 +164,16 @@ export function loadEnv(rawEnv = process.env) {
     trustProxy,
     paymentProvider,
     allowSandboxPayments,
+    sslcommerzStoreId: (rawEnv.SSLCOMMERZ_STORE_ID || "").trim(),
+    sslcommerzStorePassword: (
+      rawEnv.SSLCOMMERZ_STORE_PASS ||
+      rawEnv.SSLCOMMERZ_STORE_PASSWORD ||
+      ""
+    ).trim(),
+    sslcommerzIsLive:
+      (rawEnv.SSLCOMMERZ_STORE_IS_LIVE || rawEnv.SSLCOMMERZ_IS_LIVE || "false")
+        .trim()
+        .toLowerCase() === "true",
     holdTtlSeconds,
     maxSeatsPerBooking,
     maxActiveHoldsPerUser,

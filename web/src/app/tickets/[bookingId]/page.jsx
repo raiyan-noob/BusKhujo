@@ -1,6 +1,8 @@
 import { DigitalTicketCard } from "@/components/bookings/DigitalTicketCard";
 
-export default async function TicketPage({ params }) {
+export default async function TicketPage({ params, searchParams }) {
   const { bookingId } = await params;
-  return <DigitalTicketCard bookingId={bookingId} />;
+  const query = await searchParams;
+  const paymentSuccess = query?.payment === "success";
+  return <DigitalTicketCard bookingId={bookingId} paymentSuccess={paymentSuccess} />;
 }
